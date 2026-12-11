@@ -18,7 +18,7 @@
         "dompdf/dompdf": "^3.1.6",
         "gregwar/captcha-bundle": "^2.5",
         "mobiledetect/mobiledetectlib": "^4.11.0",
-        "nelmio/security-bundle": "^3.9",
+        "nelmio/security-bundle": "^3.9.1",
         "symfony/asset": "8.1.*",
         "symfony/cache": "8.1.*",
         "symfony/console": "8.1.*",
@@ -111,7 +111,7 @@
     },
     "require-dev": {
         "phpstan/phpdoc-parser": "^1.33",
-        "phpstan/phpstan": ">=2.3.7",
+        "phpstan/phpstan": ">=2.4.0",
         "phpunit/phpunit": "^9.6.39",
         "symfony/browser-kit": "8.1.*",
         "symfony/css-selector": "8.1.*",
