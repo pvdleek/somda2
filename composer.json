@@ -119,6 +119,6 @@
         "symfony/maker-bundle": "^1.68.0",
         "symfony/phpunit-bridge": "^6.4.51",
         "symfony/web-profiler-bundle": "8.1.*",
-        "vimeo/psalm": "^6.21.4"
+        "vimeo/psalm": "^6.21.5"
     }
 }
