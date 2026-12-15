@@ -556,6 +556,26 @@ manage_ban:
   requirements: { id: \d+ }
   controller: App\Controller\ManageUsersController::banAction
 
+manage_characteristics:
+  path: /beheer-karakteristieken/
+  methods: [GET]
+  controller: App\Controller\ManageCharacteristicsController::indexAction
+manage_characteristic:
+  path: /beheer-karakteristiek/{id}/
+  methods: [GET, POST]
+  requirements: { id: \d+ }
+  controller: App\Controller\ManageCharacteristicsController::editAction
+
+manage_transporters:
+  path: /beheer-vervoerders/
+  methods: [GET]
+  controller: App\Controller\ManageTransportersController::indexAction
+manage_transporter:
+  path: /beheer-vervoerder/{id}/
+  methods: [GET, POST]
+  requirements: { id: \d+ }
+  controller: App\Controller\ManageTransportersController::editAction
+
 manage_ddar_trains:
   path: /beheer-ddar/
   methods: [GET]

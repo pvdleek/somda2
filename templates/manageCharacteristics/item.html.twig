@@ -1,0 +1,22 @@
+{% extends('base.html.twig') %}
+
+{% block content %}
+    <div class="panel">
+        <div class="panel-title">{{ characteristic.id is null ? 'Nieuwe karakteristiek' : 'Beheer karakteristiek "' ~ characteristic.name ~ '"' }}</div>
+        <div class="panel-content panel-no-background">
+            {{ form_start(form, { 'attr': { 'id': 'characteristic_form' } }) }}
+                <table>
+                    {{ form_row(form.name) }}
+                    {{ form_row(form.description) }}
+                    <tr>
+                        <td>&nbsp;</td>
+                        <td>
+                            <a class="somda-button" href="#" id="characteristic_button" onclick="disableMeAndSubmitForm('characteristic_button', 'characteristic_form'); return false;">Opslaan</a>
+                            <a class="somda-button" href="{{ path('manage_characteristics') }}">Terug naar het overzicht</a>
+                        </td>
+                    </tr>
+                </table>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

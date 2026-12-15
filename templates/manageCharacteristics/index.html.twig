@@ -1,0 +1,23 @@
+{% extends('base.html.twig') %}
+
+{% block content %}
+    <div class="panel">
+        <div class="panel-title">Beheer karakteristieken</div>
+        <div class="panel-content">
+            <table>
+                <tr>
+                    <th>Naam</th>
+                    <th>Omschrijving</th>
+                    <th><a href="{{ path('manage_characteristic', { 'id': 0 }) }}">Voeg een karakteristiek toe</a></th>
+                </tr>
+                {% for characteristic in characteristics %}
+                    <tr>
+                        <td>{{ characteristic.name }}</td>
+                        <td>{{ characteristic.description }}</td>
+                        <td><a href="{{ path('manage_characteristic', { 'id': characteristic.id }) }}">Bewerk</a></td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -7,10 +7,13 @@ namespace App\Entity;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'somda_vervoerder')]
 #[ORM\UniqueConstraint(name: 'unq_somda_vervoerder__omschrijving', columns: ['omschrijving'])]
+#[UniqueEntity(fields: ['name'], message: 'Er bestaat al een vervoerder met deze naam')]
 class Transporter
 {
     #[ORM\Id]
@@ -19,9 +22,12 @@ class Transporter
     public ?int $id = null;
 
     #[ORM\Column(name: 'omschrijving', length: 50, nullable: false, options: ['default' => ''])]
+    #[Assert\NotBlank(message: 'De naam is verplicht')]
+    #[Assert\Length(max: 50, maxMessage: 'De naam mag maximaal 50 tekens zijn')]
     public string $name = '';
 
     #[ORM\Column(name: 'iff_code', nullable: true, options: ['unsigned' => true])]
+    #[Assert\PositiveOrZero(message: 'De IFF-code moet een positief getal zijn')]
     public ?int $iff_code = null;
 
     /** @var Collection<int, Train> */

@@ -1,0 +1,22 @@
+{% extends('base.html.twig') %}
+
+{% block content %}
+    <div class="panel">
+        <div class="panel-title">{{ transporter.id is null ? 'Nieuwe vervoerder' : 'Beheer vervoerder "' ~ transporter.name ~ '"' }}</div>
+        <div class="panel-content panel-no-background">
+            {{ form_start(form, { 'attr': { 'id': 'transporter_form' } }) }}
+                <table>
+                    {{ form_row(form.name) }}
+                    {{ form_row(form.iff_code) }}
+                    <tr>
+                        <td>&nbsp;</td>
+                        <td>
+                            <a class="somda-button" href="#" id="transporter_button" onclick="disableMeAndSubmitForm('transporter_button', 'transporter_form'); return false;">Opslaan</a>
+                            <a class="somda-button" href="{{ path('manage_transporters') }}">Terug naar het overzicht</a>
+                        </td>
+                    </tr>
+                </table>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

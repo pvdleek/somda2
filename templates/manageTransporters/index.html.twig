@@ -1,0 +1,23 @@
+{% extends('base.html.twig') %}
+
+{% block content %}
+    <div class="panel">
+        <div class="panel-title">Beheer vervoerders</div>
+        <div class="panel-content">
+            <table>
+                <tr>
+                    <th>Naam</th>
+                    <th>IFF-code</th>
+                    <th><a href="{{ path('manage_transporter', { 'id': 0 }) }}">Voeg een vervoerder toe</a></th>
+                </tr>
+                {% for transporter in transporters %}
+                    <tr>
+                        <td>{{ transporter.name }}</td>
+                        <td>{{ transporter.iffCode ?? '' }}</td>
+                        <td><a href="{{ path('manage_transporter', { 'id': transporter.id }) }}">Bewerk</a></td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+{% endblock %}
