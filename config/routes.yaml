@@ -196,6 +196,11 @@ my_spots_bulk_edit_location:
   defaults: { 'type': 'location' }
   requirements: { id_list: .+ }
   controller: App\Controller\MySpotsController::bulkAction
+my_spots_bulk_delete:
+  path: /mijn-spots/bulk-verwijderen/{id_list}/
+  methods: [GET]
+  requirements: { id_list: .+ }
+  controller: App\Controller\MySpotsController::bulkDeleteAction
 pois:
   path: /spotpunten/
   methods: [GET]

@@ -170,6 +170,27 @@ class MySpotsController
         return $this->form_helper->finishFormHandling('Spot verwijderd', 'my_spots');
     }
 
+    public function bulkDeleteAction(string $id_list): RedirectResponse
+    {
+        $this->user_helper->denyAccessUnlessGranted(RoleGenerics::ROLE_SPOTS_EDIT);
+
+        $id_array = \array_filter(\explode(',', $id_list));
+        $spots = $this->spot_repository->findByIdsAndUser($id_array, $this->user_helper->getUser());
+
+        $manager = $this->form_helper->getDoctrine()->getManager();
+        foreach ($spots as $spot) {
+            if (null !== $spot->extra) {
+                $manager->remove($spot->extra);
+            }
+            $manager->remove($spot);
+        }
+
+        return $this->form_helper->finishFormHandling(
+            \count($spots) === 1 ? '1 spot verwijderd' : \count($spots) . ' spots verwijderd',
+            'my_spots'
+        );
+    }
+
     /**
      * @throws \Exception
      */
