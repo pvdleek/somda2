@@ -15,6 +15,9 @@ class RoutesDisplay
     /** @var RouteList[] */
     public array $route_lists = [];
 
+    /** @var array<int, string> Most used section per route-list, indexed by the route-list id */
+    public array $route_list_sections = [];
+
     public ?RouteList $selected_route_list = null;
 
     /** @var Route[] */

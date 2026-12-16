@@ -18,7 +18,7 @@
                 <select id="routeList" name="routeList">
                     {% for route_list in route_lists %}
                         <option {% if route_list == selected_route_list %}selected="selected" {% endif %}value="{{ route_list.id }}">
-                            {{ route_list.first_number }}-{{ route_list.last_number }} - {{ route_list.characteristic.name }} - {{ route_list.transporter.name }}
+                            {{ route_list.first_number }}-{{ route_list.last_number }} - {{ route_list.characteristic.name }}{% if route_list_sections[route_list.id] is defined %} {{ route_list_sections[route_list.id] }}{% endif %} - {{ route_list.transporter.name }}
                         </option>
                     {% endfor %}
                 </select>

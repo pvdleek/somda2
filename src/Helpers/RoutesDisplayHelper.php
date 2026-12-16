@@ -35,6 +35,8 @@ class RoutesDisplayHelper implements RuntimeExtensionInterface
             }
 
             $routes_display->route_lists = $this->route_list_repository->findForOverview($routes_display->train_table_year);
+            $routes_display->route_list_sections =
+                $this->route_list_repository->findMostUsedSections($routes_display->train_table_year);
             if (null !== $route_list_id) {
                 $routes_display->selected_route_list = $this->doctrine->getRepository(RouteList::class)->find($route_list_id);
                 if (null === $routes_display->selected_route_list) {

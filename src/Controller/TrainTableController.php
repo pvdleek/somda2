@@ -168,6 +168,7 @@ class TrainTableController
                 $this->doctrine->getRepository(TrainTableYear::class)->findAll(),
             TemplateHelper::PARAMETER_TRAIN_TABLE_INDEX_NUMBER => $routes_display->train_table_year->id,
             'route_lists' => $routes_display->route_lists,
+            'route_list_sections' => $routes_display->route_list_sections,
             'selected_route_list' => $routes_display->selected_route_list,
             'routes' => $routes_display->routes,
         ]);
