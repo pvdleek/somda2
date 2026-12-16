@@ -60,7 +60,8 @@
                 <td align="left">{{ user.last_visit is null ? ('general.error.unknown'|trans) : (user.last_visit|displayDateTime(true)) }}</td>
             </tr><tr>
                 <th align="right">{{ 'profile.website'|trans }}</th>
-                <td align="left">{{ user.info.website }}</td>
+                {% set website_url = user.info.website|websiteRootUrl %}
+                <td align="left">{% if website_url is not null %}<a href="{{ website_url }}" rel="nofollow noopener noreferrer" target="_blank">{{ website_url }}</a>{% else %}{{ user.info.website }}{% endif %}</td>
             </tr><tr>
                 <th align="right">{{ 'profile.info'|trans }}</th>
                 <td align="left">{{ user.info.info }}</td>
