@@ -19,6 +19,14 @@ class StaticDataHelper implements RuntimeExtensionInterface
 {
     use DateTrait;
 
+    /**
+     * Characteristic names for which a short series code (e.g. S61 or IC18) is available in the forum
+     */
+    private const SERIES_CODE_PREFIXES = [
+        'SPR' => 'S',
+        'IC' => 'IC',
+    ];
+
     /** @var array<string, string>|null */
     private ?array $locations = null;
 
@@ -129,31 +137,48 @@ class StaticDataHelper implements RuntimeExtensionInterface
     {
         $series_route_number = (int) (100 * \floor($route[TrainTableRepository::FIELD_ROUTE_NUMBER] / 100));
         if (!isset($this->routes[$series_route_number])) {
-            if (null !== $route[TrainTableRepository::FIELD_SECTION]
-                && \strlen($route[TrainTableRepository::FIELD_SECTION]) > 0
-            ) {
-                $this->routes[$series_route_number] = \sprintf(
-                    $this->translator->trans('trainTable.forum.seriesWithSection'),
-                    $series_route_number,
-                    $route[TrainTableRepository::FIELD_CHARACTERISTIC_NAME],
-                    $route[TrainTableRepository::FIELD_CHARACTERISTIC_DESCRIPTION],
-                    $route[TrainTableRepository::FIELD_TRANSPORTER_NAME],
-                    $route[TrainTableRepository::FIELD_SECTION]
-                );
-                return;
-            }
+            $this->routes[$series_route_number] = $this->getSeriesDescription($series_route_number, $route);
+        }
 
-            $this->routes[$series_route_number] = \sprintf(
-                $this->translator->trans('trainTable.forum.series'),
+        // Add the short series code, for example S61 for sprinter-series 6100 or IC18 for intercity-series 1800
+        $prefix = self::SERIES_CODE_PREFIXES[$route[TrainTableRepository::FIELD_CHARACTERISTIC_NAME]] ?? null;
+        $route_number = (string) $route[TrainTableRepository::FIELD_ROUTE_NUMBER];
+        if (null !== $prefix && 1 === \preg_match('/^\d{4}$/', $route_number)) {
+            $series_code = $prefix.\intdiv($series_route_number, 100);
+            if (!isset($this->routes[$series_code])) {
+                $this->routes[$series_code] = $this->getSeriesDescription($series_route_number, $route);
+            }
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $route
+     */
+    private function getSeriesDescription(int $series_route_number, array $route): string
+    {
+        if (null !== $route[TrainTableRepository::FIELD_SECTION]
+            && \strlen($route[TrainTableRepository::FIELD_SECTION]) > 0
+        ) {
+            return \sprintf(
+                $this->translator->trans('trainTable.forum.seriesWithSection'),
                 $series_route_number,
                 $route[TrainTableRepository::FIELD_CHARACTERISTIC_NAME],
                 $route[TrainTableRepository::FIELD_CHARACTERISTIC_DESCRIPTION],
                 $route[TrainTableRepository::FIELD_TRANSPORTER_NAME],
-                $route['first_location'],
-                $this->timeDatabaseToDisplay($route['first_time']),
-                $route['last_location'],
-                $this->timeDatabaseToDisplay($route['last_time'])
+                $route[TrainTableRepository::FIELD_SECTION]
             );
         }
+
+        return \sprintf(
+            $this->translator->trans('trainTable.forum.series'),
+            $series_route_number,
+            $route[TrainTableRepository::FIELD_CHARACTERISTIC_NAME],
+            $route[TrainTableRepository::FIELD_CHARACTERISTIC_DESCRIPTION],
+            $route[TrainTableRepository::FIELD_TRANSPORTER_NAME],
+            $route['first_location'],
+            $this->timeDatabaseToDisplay($route['first_time']),
+            $route['last_location'],
+            $this->timeDatabaseToDisplay($route['last_time'])
+        );
     }
 }
