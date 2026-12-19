@@ -121,6 +121,9 @@ ant phpmd              # Code kwaliteit
 bin/phpunit            # Tests uitvoeren
 ```
 
+### Styling — altijd in `html/css-original/`
+Nieuwe of gewijzigde CSS komt **altijd** in de bronbestanden in `html/css-original/` (bijv. `base.css`), nooit rechtstreeks in de `*.min.css`-bestanden in `html/css/`. Het minifyen doet de ontwikkelaar zelf; pas de minified bestanden dus niet aan.
+
 ## Veelvoorkomende valkuilen
 
 - `DATABASE_URL` in `.env.local`, niet in `.env`

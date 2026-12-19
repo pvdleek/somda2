@@ -131,3 +131,13 @@ p.alert {
 .train-table-time {
     text-align: left;
 }
+
+/*************************/
+/*** Forum static data ***/
+/*************************/
+/* Touch devices have no mouseover: show the description after the text */
+@media (hover: none) and (pointer: coarse) {
+    span.tooltip[title]::after {
+        content: ' (' attr(title) ')';
+    }
+}
