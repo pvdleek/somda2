@@ -969,6 +969,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     cache?: bool|array{
  *         enabled?: bool|Param, // Default: false
  *     },
+ *     clock?: bool|array{
+ *         enabled?: bool|Param, // Default: false
+ *     },
  *     html?: bool|array{
  *         enabled?: bool|Param, // Default: false
  *     },

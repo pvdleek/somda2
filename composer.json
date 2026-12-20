@@ -53,9 +53,9 @@
         "symfony/validator": "8.1.*",
         "symfony/web-link": "8.1.*",
         "symfony/yaml": "8.1.*",
-        "twig/extra-bundle": "^3.31.0",
+        "twig/extra-bundle": "^3.32.0",
         "twig/string-extra": "^3.24.0",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.0"
     },
     "config": {
         "allow-plugins": {
