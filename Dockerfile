@@ -1,4 +1,4 @@
-FROM php:8.5-fpm-alpine3.25
+FROM php:8.5-fpm-alpine
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 
