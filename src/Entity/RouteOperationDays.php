@@ -8,7 +8,6 @@ use App\Repository\RouteOperationDaysRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: RouteOperationDaysRepository::class)]
-#[ORM\Table(name: 'somda_rijdagen')]
 class RouteOperationDays
 {
     #[ORM\Id]

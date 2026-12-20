@@ -11,7 +11,6 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'somda_vervoerder')]
 #[ORM\UniqueConstraint(name: 'unq_somda_vervoerder__omschrijving', columns: ['omschrijving'])]
 #[UniqueEntity(fields: ['name'], message: 'Er bestaat al een vervoerder met deze naam')]
 class Transporter

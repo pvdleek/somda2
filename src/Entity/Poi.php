@@ -7,7 +7,6 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'somda_spot_punt')]
 class Poi
 {
     #[ORM\Id]
@@ -18,7 +17,7 @@ class Poi
     #[ORM\Column(name: 'naam', length: 50, nullable: false, options: ['default' => ''])]
     public string $name = '';
 
-    #[ORM\ManyToOne(targetEntity: Location::class, inversedBy: 'pois')]
+    #[ORM\ManyToOne(targetEntity: Location::class)]
     #[ORM\JoinColumn(name: 'afkid_locatie', referencedColumnName: 'afkid')]
     public ?Location $location = null;
 

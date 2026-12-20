@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Entity\Group;
 use App\Entity\User;
+use App\Entity\UserGroup;
 use App\Entity\UserInfo;
 use App\Form\User as UserForm;
 use App\Form\UserActivate;
@@ -192,8 +192,8 @@ class SecurityController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             if ($form->get(UserActivate::FIELD_KEY)->getData() === $user->activation_key) {
-                /** @var Group $user_group */
-                $user_group = $this->form_helper->getDoctrine()->getRepository(Group::class)->find(4);
+                /** @var UserGroup $user_group */
+                $user_group = $this->form_helper->getDoctrine()->getRepository(UserGroup::class)->find(4);
                 $user_group->addUser($user);
                 
                 $user->activation_key = null;

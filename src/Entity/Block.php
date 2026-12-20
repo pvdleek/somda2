@@ -10,7 +10,6 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: BlockRepository::class)]
-#[ORM\Table(name: 'somda_blokken')]
 class Block
 {
     #[ORM\Column(name: 'blokid', type: 'smallint', nullable: false, options: ['unsigned' => true])]

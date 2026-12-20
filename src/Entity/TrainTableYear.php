@@ -8,7 +8,6 @@ use App\Repository\TrainTableYearRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: TrainTableYearRepository::class)]
-#[ORM\Table(name: 'somda_tdr_drgl')]
 class TrainTableYear
 {
     #[ORM\Id]

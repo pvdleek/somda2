@@ -9,7 +9,6 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'somda_mat_sms')]
 #[ORM\Index(name: 'unq_somda_mat_sms__typeid', columns: ['typeid'])]
 class TrainComposition extends TrainCompositionBase
 {

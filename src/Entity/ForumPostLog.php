@@ -8,7 +8,6 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'somda_forum_log')]
 class ForumPostLog
 {
     public const ACTION_POST_NEW = 0;

@@ -9,7 +9,6 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'somda_karakteristiek')]
 #[ORM\UniqueConstraint(name: 'unq_somda_karakteristiek__naam', columns: ['naam'])]
 #[UniqueEntity(fields: ['name'], message: 'Er bestaat al een karakteristiek met deze naam')]
 class Characteristic

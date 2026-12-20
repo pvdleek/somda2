@@ -9,7 +9,6 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'somda_verk_cats')]
 class LocationCategory
 {
     public const NO_LONGER_VALID_ID = 50;

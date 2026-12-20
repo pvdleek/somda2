@@ -25,7 +25,7 @@ class FixTrainTableFirstLastCommand extends Command
     private const OPTION_DRY_RUN = 'dry-run';
 
     /**
-     * Day-number (1 = monday ... 7 = sunday) to the column in somda_rijdagen
+     * Day-number (1 = monday ... 7 = sunday) to the column in route_operation_days
      */
     private const DAY_COLUMNS = [1 => 'ma', 2 => 'di', 3 => 'wo', 4 => 'do', 5 => 'vr', 6 => 'za', 7 => 'zf'];
 
@@ -83,7 +83,7 @@ class FixTrainTableFirstLastCommand extends Command
                 if (!isset($existing[$key])) {
                     ++$inserted;
                     if (!$dry_run) {
-                        $this->connection->insert('somda_tdr_s_e', $identifier + $values);
+                        $this->connection->insert('train_table_first_last', $identifier + $values);
                     }
                 } elseif ($existing[$key] !== $values) {
                     ++$updated;
@@ -94,7 +94,7 @@ class FixTrainTableFirstLastCommand extends Command
                         );
                     }
                     if (!$dry_run) {
-                        $this->connection->update('somda_tdr_s_e', $values, $identifier);
+                        $this->connection->update('train_table_first_last', $values, $identifier);
                     }
                 }
                 unset($existing[$key]);
@@ -106,7 +106,7 @@ class FixTrainTableFirstLastCommand extends Command
                 ++$deleted;
                 if (!$dry_run) {
                     $this->connection->delete(
-                        'somda_tdr_s_e',
+                        'train_table_first_last',
                         ['tdr_nr' => $train_table_year->id, 'treinid' => $route_id, 'dag' => $day_number]
                     );
                 }
@@ -144,8 +144,8 @@ class FixTrainTableFirstLastCommand extends Command
     {
         $query = 'SELECT `t`.`treinid`, `t`.`locatieid`, `t`.`actie`, `t`.`tijd`, '
             .\implode(', ', \array_map(fn (string $column) => '`r`.`'.$column.'`', self::DAY_COLUMNS))
-            .' FROM `somda_tdr` `t`
-            JOIN `somda_rijdagen` `r` ON `r`.`rijdagenid` = `t`.`rijdagenid`
+            .' FROM `train_table` `t`
+            JOIN `route_operation_days` `r` ON `r`.`rijdagenid` = `t`.`rijdagenid`
             WHERE `t`.`tdr_nr` = :train_table_year_id
             ORDER BY `t`.`treinid`, `t`.`orderid`, `t`.`tdrid`';
         $result = $this->connection->executeQuery($query, ['train_table_year_id' => $train_table_year_id]);
@@ -180,7 +180,7 @@ class FixTrainTableFirstLastCommand extends Command
     private function getExistingFirstLasts(int $train_table_year_id): array
     {
         $query = 'SELECT `treinid`, `dag`, `'.\implode('`, `', self::FIELDS).'`
-            FROM `somda_tdr_s_e` WHERE `tdr_nr` = :train_table_year_id';
+            FROM `train_table_first_last` WHERE `tdr_nr` = :train_table_year_id';
         $rows = $this->connection->fetchAllAssociative($query, ['train_table_year_id' => $train_table_year_id]);
 
         $existing = [];

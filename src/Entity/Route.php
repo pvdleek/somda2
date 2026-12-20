@@ -9,7 +9,6 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'somda_trein')]
 #[ORM\UniqueConstraint(name: 'unq_somda_trein__treinnr', columns: ['treinnr'])]
 class Route
 {

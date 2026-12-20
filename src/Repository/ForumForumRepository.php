@@ -33,10 +33,10 @@ class ForumForumRepository extends ServiceEntityRepository
                 `f`.`forumid` AS `id`, `f`.`name` AS `name`, `f`.`description` AS `description`, `f`.`type` AS `type`, `f`.`volgorde` AS `order`,
                 IF(`m`.`uid` = :user_id, TRUE, FALSE) AS `user_is_moderator`,
                 COUNT(DISTINCT(`d`.`discussionid`)) AS `number_of_discussions`
-            FROM `somda_forum_forums` `f`
-            JOIN `somda_forum_cats` `c` ON `c`.`catid` = `f`.`catid`
-            LEFT JOIN `somda_forum_discussion` `d` ON `d`.`forumid` = `f`.`forumid`
-            LEFT JOIN `somda_forum_mods` `m` ON `m`.`forumid` = `f`.`forumid` AND `m`.`uid` = :user_id
+            FROM `forum_forum` `f`
+            JOIN `forum_category` `c` ON `c`.`catid` = `f`.`catid`
+            LEFT JOIN `forum_discussion` `d` ON `d`.`forumid` = `f`.`forumid`
+            LEFT JOIN `forum_forum_user` `m` ON `m`.`forumid` = `f`.`forumid` AND `m`.`uid` = :user_id
             GROUP BY `f`.`forumid`';
 
         $connection = $this->getEntityManager()->getConnection();
@@ -62,15 +62,15 @@ class ForumForumRepository extends ServiceEntityRepository
         $ids_sql = \implode(',', \array_map('intval', $forum_ids));
         $max_query = "
             SELECT p.discussionid AS disc_id, MAX(p.timestamp) AS max_date_time
-            FROM somda_forum_posts p
-            JOIN somda_forum_discussion d ON d.discussionid = p.discussionid
+            FROM forum_post p
+            JOIN forum_discussion d ON d.discussionid = p.discussionid
             WHERE d.forumid IN ({$ids_sql})
             GROUP BY disc_id";
         $query = "
             SELECT d.forumid, SUM(IF(IFNULL(r.postid, 0) < p_max.postid, 1, 0)) AS unread_count
-            FROM somda_forum_discussion d
-            JOIN somda_forum_posts p_max ON p_max.discussionid = d.discussionid
-            LEFT JOIN somda_forum_last_read r ON r.uid = :user_id AND r.discussionid = d.discussionid
+            FROM forum_discussion d
+            JOIN forum_post p_max ON p_max.discussionid = d.discussionid
+            LEFT JOIN forum_last_read r ON r.uid = :user_id AND r.discussionid = d.discussionid
             INNER JOIN ({$max_query}) m ON m.disc_id = d.discussionid
             WHERE d.forumid IN ({$ids_sql}) AND p_max.timestamp = m.max_date_time
             GROUP BY d.forumid";
@@ -90,16 +90,16 @@ class ForumForumRepository extends ServiceEntityRepository
     {
         $max_query = '
             SELECT `p`.`discussionid` AS `disc_id`, MAX(`p`.`timestamp`) AS `max_date_time`
-            FROM `somda_forum_posts` `p`
-            JOIN `somda_forum_discussion` `d` ON `d`.`discussionid` = `p`.`discussionid`
+            FROM `forum_post` `p`
+            JOIN `forum_discussion` `d` ON `d`.`discussionid` = `p`.`discussionid`
             WHERE `d`.`forumid` = :forum_id
             GROUP BY `disc_id`';
         $query = '
             SELECT SUM(IF(IFNULL(`r`.`postid`, 0) < `p_max`.`postid`, 1, 0)) AS `number_of_discussions_unread`
-            FROM `somda_forum_discussion` `d`
-            JOIN `somda_users` `a` ON `a`.`uid` = `d`.`authorid`
-            JOIN `somda_forum_posts` `p_max` ON `p_max`.`discussionid` = `d`.`discussionid`
-            LEFT JOIN `somda_forum_last_read` `r` ON `r`.`uid` = :user_id AND `r`.`discussionid` = `d`.`discussionid`
+            FROM `forum_discussion` `d`
+            JOIN `user` `a` ON `a`.`uid` = `d`.`authorid`
+            JOIN `forum_post` `p_max` ON `p_max`.`discussionid` = `d`.`discussionid`
+            LEFT JOIN `forum_last_read` `r` ON `r`.`uid` = :user_id AND `r`.`discussionid` = `d`.`discussionid`
             INNER JOIN ('.$max_query.') `m` ON `m`.`disc_id` = `d`.`discussionid`
             WHERE `d`.`forumid` = :forum_id AND `p_max`.`timestamp` = `m`.`max_date_time`
             GROUP BY `d`.`forumid`';

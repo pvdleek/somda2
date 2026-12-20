@@ -8,7 +8,6 @@ use App\Repository\SpotRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SpotRepository::class)]
-#[ORM\Table(name: 'somda_spots')]
 #[ORM\UniqueConstraint(name: 'unq_somda_spots__treinid_posid_locatieid_matid_uid_datum', columns: [
     'treinid',
     'posid',

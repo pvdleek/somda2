@@ -54,17 +54,17 @@ class FixTrainTableFirstLastCommandTest extends TestCase
         ]);
 
         $this->connection->expects($this->once())->method('update')->with(
-            'somda_tdr_s_e',
+            'train_table_first_last',
             ['v_locatieid' => 10, 'v_actie' => 'v', 'v_tijd' => 100, 'a_locatieid' => 30, 'a_actie' => 'a', 'a_tijd' => 120],
             ['tdr_nr' => 18, 'treinid' => 1, 'dag' => 1]
         );
         $this->connection->expects($this->once())->method('insert')->with(
-            'somda_tdr_s_e',
+            'train_table_first_last',
             ['tdr_nr' => 18, 'treinid' => 1, 'dag' => 2, 'v_locatieid' => 40, 'v_actie' => 'v', 'v_tijd' => 105,
                 'a_locatieid' => 50, 'a_actie' => 'a', 'a_tijd' => 115]
         );
         $this->connection->expects($this->once())->method('delete')->with(
-            'somda_tdr_s_e',
+            'train_table_first_last',
             ['tdr_nr' => 18, 'treinid' => 2, 'dag' => 3]
         );
         $this->connection->expects($this->once())->method('commit');

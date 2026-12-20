@@ -31,7 +31,7 @@ class NewsRepository extends ServiceEntityRepository
         if (null === $user) {
             $statement = $connection->prepare('
                 SELECT `newsid` AS `id`, `title`, `timestamp`, TRUE AS `news_read`
-                FROM somda_news
+                FROM news
                 WHERE archief = \'0\'
                 GROUP BY `id`, `title`, `timestamp`, `news_read`
                 ORDER BY `timestamp` DESC
@@ -40,8 +40,8 @@ class NewsRepository extends ServiceEntityRepository
             $statement = $connection->prepare('
                 SELECT `n`.`newsid` AS `id`, `n`.`title` AS `title`, `n`.`timestamp` AS `timestamp`,
                     IF(`r`.`uid` IS NULL, FALSE, TRUE) AS `news_read`
-                FROM somda_news n
-                LEFT JOIN somda_news_read r ON r.uid = :user_id AND r.newsid = n.newsid
+                FROM news n
+                LEFT JOIN news_user r ON r.uid = :user_id AND r.newsid = n.newsid
                 WHERE n.archief = \'0\'
                 GROUP BY `id`, `title`, `timestamp`, `news_read`
                 ORDER BY `timestamp` DESC

@@ -11,7 +11,6 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: RouteListRepository::class)]
-#[ORM\Table(name: 'somda_tdr_treinnummerlijst')]
 #[ORM\Index(name: 'idx_somda_tdr_treinnummerlijst__nr_start', columns: ['nr_start'])]
 #[ORM\Index(name: 'idx_somda_tdr_treinnummerlijst__nr_eind', columns: ['nr_eind'])]
 class RouteList
@@ -45,7 +44,6 @@ class RouteList
 
     /** @var Collection<int, Route> */
     #[ORM\ManyToMany(targetEntity: Route::class, inversedBy: 'route_lists')]
-    #[ORM\JoinTable(name: 'somda_tdr_trein_treinnummerlijst')]
     #[ORM\JoinColumn(name: 'treinnummerlijst_id', referencedColumnName: 'id')]
     #[ORM\InverseJoinColumn(name: 'treinid', referencedColumnName: 'treinid')]
     private Collection $routes;

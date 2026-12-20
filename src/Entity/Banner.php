@@ -10,7 +10,6 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: BannerRepository::class)]
-#[ORM\Table(name: 'somda_banner')]
 class Banner
 {
     public const LOCATION_HEADER = 'header';

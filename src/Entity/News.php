@@ -10,7 +10,6 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: NewsRepository::class)]
-#[ORM\Table(name: 'somda_news')]
 class News
 {
     #[ORM\Id]
@@ -32,7 +31,6 @@ class News
 
     /** @var Collection<int, User> */
     #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'news_reads')]
-    #[ORM\JoinTable(name: 'somda_news_read')]
     #[ORM\JoinColumn(name: 'newsid', referencedColumnName: 'newsid')]
     #[ORM\InverseJoinColumn(name: 'uid', referencedColumnName: 'uid')]
     private Collection $user_reads;

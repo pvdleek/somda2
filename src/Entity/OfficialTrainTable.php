@@ -9,7 +9,6 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'ott_official_train_table')]
 #[ORM\Index(name: 'idx_ott__time', columns: ['ott_time'])]
 #[ORM\Index(name: 'idx_ott__ofo_id', columns: ['ott_ofo_id'])]
 #[ORM\Index(name: 'idx_ott__location_id', columns: ['ott_location_id'])]
@@ -48,11 +47,11 @@ class OfficialTrainTable
     #[ORM\JoinColumn(name: 'ott_characteristic_id', referencedColumnName: 'karakteristiek_id')]
     public ?Characteristic $characteristic = null;
 
-    #[ORM\ManyToOne(targetEntity: Route::class, inversedBy: 'train_tables')]
+    #[ORM\ManyToOne(targetEntity: Route::class)]
     #[ORM\JoinColumn(name: 'ott_route_id', referencedColumnName: 'treinid')]
     public ?Route $route = null;
 
-    #[ORM\ManyToOne(targetEntity: Location::class, inversedBy: 'train_tables')]
+    #[ORM\ManyToOne(targetEntity: Location::class)]
     #[ORM\JoinColumn(name: 'ott_location_id', referencedColumnName: 'afkid')]
     public ?Location $location = null;
 }

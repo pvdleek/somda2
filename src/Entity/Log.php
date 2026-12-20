@@ -8,7 +8,6 @@ use App\Repository\LogRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: LogRepository::class)]
-#[ORM\Table(name: 'somda_logging')]
 class Log
 {
     #[ORM\Id]

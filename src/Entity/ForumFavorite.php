@@ -8,7 +8,6 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'somda_forum_favorites')]
 class ForumFavorite
 {
     public const ALERTING_OFF = 0;

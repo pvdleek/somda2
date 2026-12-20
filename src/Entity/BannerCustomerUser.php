@@ -7,7 +7,6 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'somda_banner_customer_user')]
 class BannerCustomerUser
 {
     #[ORM\Column(nullable: false, options: ['default' => false])]

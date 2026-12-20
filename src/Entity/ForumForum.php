@@ -11,7 +11,6 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ForumForumRepository::class)]
-#[ORM\Table(name: 'somda_forum_forums')]
 #[ORM\Index(name: 'idx_somda_forum_forums__catid', columns: ['catid'])]
 class ForumForum
 {
@@ -54,7 +53,6 @@ class ForumForum
 
     /** @var Collection<int, User> */
     #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'moderated_forums')]
-    #[ORM\JoinTable(name: 'somda_forum_mods')]
     #[ORM\JoinColumn(name: 'forumid', referencedColumnName: 'forumid')]
     #[ORM\InverseJoinColumn(name: 'uid', referencedColumnName: 'uid')]
     private Collection $moderators;

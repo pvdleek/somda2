@@ -26,22 +26,22 @@ class UpdateRouteListsCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $query = 'DELETE FROM `somda_tdr_trein_treinnummerlijst`';
+        $query = 'DELETE FROM `route_list_route`';
         $statement = $this->connection->prepare($query);
         $statement->executeStatement();
 
-        $query = 'INSERT INTO `somda_tdr_trein_treinnummerlijst` (`treinnummerlijst_id`, `treinid`)
+        $query = 'INSERT INTO `route_list_route` (`treinnummerlijst_id`, `treinid`)
             SELECT `l`.`id`, `tr`.`treinid`
-                FROM `somda_tdr_treinnummerlijst` `l`
-                JOIN `somda_trein` `tr` ON IFNULL(CAST(REGEXP_REPLACE(`tr`.`treinnr`, \'[^0-9]+\', \'\') AS DOUBLE), NULL) BETWEEN `l`.`nr_start` AND `l`.`nr_eind`
-                JOIN `somda_tdr_s_e` `t` ON `t`.`treinid` = `tr`.`treinid` AND `t`.`tdr_nr` = `l`.`tdr_nr`
+                FROM `route_list` `l`
+                JOIN `route` `tr` ON IFNULL(CAST(REGEXP_REPLACE(`tr`.`treinnr`, \'[^0-9]+\', \'\') AS DOUBLE), NULL) BETWEEN `l`.`nr_start` AND `l`.`nr_eind`
+                JOIN `train_table_first_last` `t` ON `t`.`treinid` = `tr`.`treinid` AND `t`.`tdr_nr` = `l`.`tdr_nr`
                 GROUP BY `tr`.`treinid`, `l`.`id`';
         $statement = $this->connection->prepare($query);
         $statement->executeStatement();
 
         // Remove all routes that no longer exist
-        $query = 'DELETE FROM `somda_tdr_trein_treinnummerlijst`
-            WHERE `treinnummerlijst_id` NOT IN (SELECT `id` FROM `somda_tdr_treinnummerlijst`)';
+        $query = 'DELETE FROM `route_list_route`
+            WHERE `treinnummerlijst_id` NOT IN (SELECT `id` FROM `route_list`)';
         $statement = $this->connection->prepare($query);
         $statement->executeStatement();
 

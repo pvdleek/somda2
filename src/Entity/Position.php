@@ -8,7 +8,6 @@ use App\Repository\PositionRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PositionRepository::class)]
-#[ORM\Table(name: 'somda_positie')]
 class Position
 {
     #[ORM\Id]

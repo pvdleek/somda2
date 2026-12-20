@@ -14,7 +14,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand(
     name: 'app:link-trains-to-naming-pattern',
-    description: 'Link all trains (somda_mat) to naming patterns',
+    description: 'Link all trains to naming patterns',
     hidden: false,
 )]
 

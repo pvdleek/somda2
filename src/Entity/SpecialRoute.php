@@ -10,7 +10,6 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SpecialRouteRepository::class)]
-#[ORM\Table(name: 'somda_drgl')]
 class SpecialRoute
 {
     #[ORM\Id]
@@ -41,7 +40,6 @@ class SpecialRoute
 
     /** @var Collection<int, User> */
     #[ORM\ManyToMany(targetEntity: User::class)]
-    #[ORM\JoinTable(name: 'somda_drgl_read')]
     #[ORM\JoinColumn(name: 'drglid', referencedColumnName: 'drglid')]
     #[ORM\InverseJoinColumn(name: 'uid', referencedColumnName: 'uid')]
     private Collection $user_reads;

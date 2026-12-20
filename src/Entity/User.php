@@ -13,7 +13,6 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
-#[ORM\Table(name: 'somda_users')]
 #[ORM\Index(name: 'idx_somda_users__uname', columns: ['username'])]
 #[ORM\Index(name: 'idx_somda_users__active', columns: ['active'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
@@ -65,8 +64,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToOne(targetEntity: UserInfo::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public ?UserInfo $info = null;
 
-    /** @var Collection<int, Group> */
-    #[ORM\ManyToMany(targetEntity: Group::class, mappedBy: 'users')]
+    /** @var Collection<int, UserGroup> */
+    #[ORM\ManyToMany(targetEntity: UserGroup::class, mappedBy: 'users')]
     private Collection $groups;
 
     /** @var Collection<int, ForumFavorite> */
@@ -148,7 +147,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function addGroup(Group $group): User
+    public function addGroup(UserGroup $group): User
     {
         $this->groups[] = $group;
 
@@ -156,7 +155,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * @return Group[]
+     * @return UserGroup[]
      */
     public function getGroups(): array
     {

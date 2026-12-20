@@ -9,8 +9,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'somda_groups')]
-class Group
+class UserGroup
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -26,7 +25,6 @@ class Group
 
     /** @var Collection<int, User> */
     #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'groups')]
-    #[ORM\JoinTable(name: 'somda_users_groups')]
     #[ORM\JoinColumn(name: 'groupid', referencedColumnName: 'groupid')]
     #[ORM\InverseJoinColumn(name: 'uid', referencedColumnName: 'uid')]
     private Collection $users;
@@ -36,7 +34,7 @@ class Group
         $this->users = new ArrayCollection();
     }
 
-    public function addUser(User $user): Group
+    public function addUser(User $user): UserGroup
     {
         $this->users[] = $user;
         return $this;
