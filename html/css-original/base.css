@@ -135,9 +135,7 @@ p.alert {
 /*************************/
 /*** Forum static data ***/
 /*************************/
-/* Touch devices have no mouseover: show the description after the text */
-@media (hover: none) and (pointer: coarse) {
-    span.tooltip[title]::after {
-        content: ' (' attr(title) ')';
-    }
+/* Mobile devices have no mouseover: show the description after the text */
+table.forum-post span.tooltip[title]::after {
+    content: ' (' attr(title) ')';
 }
