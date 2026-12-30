@@ -135,7 +135,7 @@ p.alert {
 /*************************/
 /*** Forum static data ***/
 /*************************/
-/* Mobile devices have no mouseover: show the description after the text */
+/* Mobile devices mouseover implementation */
 table.forum-post span.tooltip[title] {
     text-decoration: underline dotted;
     position: relative;
@@ -147,5 +147,6 @@ table.forum-post span.tooltip[title]:hover::after {
     border: 1px solid var(--main-background-dark-color);
     padding: 0 1ch;
     background-color: var(--main-background-light-color);
-    content: ' (' attr(title) ')';
+    content: attr(title);
+    z-index: 1;
 }
