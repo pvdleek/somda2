@@ -16,8 +16,9 @@ use App\Repository\PositionRepository;
 use App\Repository\TrainTableRepository;
 use App\Repository\TrainTableYearRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Contracts\Service\ResetInterface;
 
-class SpotInputHelper
+class SpotInputHelper implements ResetInterface
 {
     private ?TrainTableYear $train_table_year = null;
 
@@ -34,6 +35,17 @@ class SpotInputHelper
         private readonly FlashHelper $flash_helper,
         private readonly TrainTableRepository $train_table_repository,
     ) {
+    }
+
+    /**
+     * Services outlive a request in the RoadRunner workers, so the state has to be cleared between requests
+     */
+    public function reset(): void
+    {
+        $this->train_table_year = null;
+        $this->position_array = [];
+        $this->train_name_patterns = [];
+        $this->initialized = false;
     }
 
     private function initialize(\DateTime $spot_date): void

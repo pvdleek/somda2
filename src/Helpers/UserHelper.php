@@ -12,9 +12,10 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Contracts\Service\ResetInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
-class UserHelper implements RuntimeExtensionInterface
+class UserHelper implements ResetInterface, RuntimeExtensionInterface
 {
     private const ADMINISTRATOR_UID = 1;
     private const MODERATOR_UID = 2;
@@ -26,6 +27,14 @@ class UserHelper implements RuntimeExtensionInterface
         private readonly ManagerRegistry $doctrine,
         private readonly Security $security,
     ) {
+    }
+
+    /**
+     * Services outlive a request in the RoadRunner workers, so the state has to be cleared between requests
+     */
+    public function reset(): void
+    {
+        $this->user = null;
     }
 
     public function getUser(): ?User

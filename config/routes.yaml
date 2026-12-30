@@ -605,3 +605,12 @@ manage_route_list:
   methods: [GET, POST]
   requirements: { year_id: \d+, id: \d+ }
   controller: App\Controller\ManageRouteListsController::routeListAction
+
+# The name starts with an underscore to exclude these requests from the visitor log (see KernelListener).
+# All methods are allowed, because HAProxy uses OPTIONS by default
+_health_check:
+  path: /health-check
+  controller: App\Controller\HealthCheckController::indexAction
+_health_check_legacy:
+  path: /health-check.php
+  controller: App\Controller\HealthCheckController::indexAction

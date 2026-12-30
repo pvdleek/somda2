@@ -13,6 +13,7 @@
 | Framework        | Symfony 8.0                            |
 | PHP              | 8.4+                                   |
 | Database         | MySQL/MariaDB via Doctrine ORM 3.x     |
+| Webserver        | RoadRunner (`.rr.yaml`), geen Nginx/PHP-FPM |
 | Templates        | Twig (server-side rendering)           |
 | Assets           | Statisch in `/html/` (geen bundler)    |
 | Testen           | PHPUnit 9.6                            |
@@ -86,6 +87,13 @@ Methoden eindigen op `Action` (bijv. `indexAction`, `editAction`), niet `__invok
 ### Services
 Alle services zijn `public: true` (legacy, zie `services.yaml`). Dependencies via constructor-injectie als `readonly` properties.
 
+### RoadRunner — workers blijven leven tussen requests
+- Services en controllers worden **hergebruikt voor meerdere requests** (en dus gebruikers). Een service met niet-`readonly` properties implementeert `ResetInterface` en wist die in `reset()`, zie `UserHelper`.
+- Een controller met state initialiseert die aan het begin van de action, zie `FeedController`.
+- Gebruik geen `exit`, `die`, `header()` of `echo`; geef altijd een `Response` terug.
+- `/health-check` geeft 503 zodra `html/stop.txt` bestaat (gebruikt bij deploy).
+- Een nieuw type statisch bestand moet in `.rr.yaml` aan `http.static.allow` worden toegevoegd.
+
 ## Rolhiërarchie
 
 ```
@@ -114,7 +122,7 @@ ROLE_SUPER_ADMIN  ← bans, nieuws beheer, treintabellen
 ```bash
 ant setup              # git pull + composer install + cache clear
 ant update-database    # Doctrine migrations uitvoeren
-ant deploy             # Setup + chown nginx + restart php-fpm
+docker compose up --build  # Draait de applicatie met RoadRunner (vereist PORT)
 ant phpstan            # Statische analyse
 ant psalm              # Type-veilige analyse
 ant phpmd              # Code kwaliteit

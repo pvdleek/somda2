@@ -11,9 +11,10 @@ use App\Repository\LocationRepository;
 use App\Repository\TrainTableRepository;
 use App\Traits\DateTrait;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-class TrainTableHelper
+class TrainTableHelper implements ResetInterface
 {
     use DateTrait;
 
@@ -35,6 +36,17 @@ class TrainTableHelper
         private readonly LocationRepository $location_repository,
         private readonly TrainTableRepository $train_table_repository,
     ) {
+    }
+
+    /**
+     * Services outlive a request in the RoadRunner workers, so the state has to be cleared between requests
+     */
+    public function reset(): void
+    {
+        $this->train_table_year = null;
+        $this->route = null;
+        $this->location = null;
+        $this->error_messages = [];
     }
 
     public function setTrainTableYear(int $train_table_year_id): void

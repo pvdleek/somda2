@@ -17,8 +17,9 @@ use App\Traits\DateTrait;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Contracts\Service\ResetInterface;
 
-class RouteManagementHelper
+class RouteManagementHelper implements ResetInterface
 {
     use DateTrait;
 
@@ -48,6 +49,16 @@ class RouteManagementHelper
         private readonly TrainTableRepository $train_table_repository,
         private readonly RouteOperationDaysRepository $route_operation_days_repository,
     ) {
+    }
+
+    /**
+     * Services outlive a request in the RoadRunner workers, so the state has to be cleared between requests
+     */
+    public function reset(): void
+    {
+        $this->route_list = null;
+        $this->route = null;
+        unset($this->train_table_lines);
     }
 
     public function getRouteList(): RouteList

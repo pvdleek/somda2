@@ -12,10 +12,11 @@ use App\Repository\TrainTableRepository;
 use App\Repository\UserRepository;
 use App\Traits\DateTrait;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
-class StaticDataHelper implements RuntimeExtensionInterface
+class StaticDataHelper implements ResetInterface, RuntimeExtensionInterface
 {
     use DateTrait;
 
@@ -40,6 +41,16 @@ class StaticDataHelper implements RuntimeExtensionInterface
         private readonly ManagerRegistry $doctrine,
         private readonly TranslatorInterface $translator,
     ) {
+    }
+
+    /**
+     * Services outlive a request in the RoadRunner workers, so the state has to be cleared between requests
+     */
+    public function reset(): void
+    {
+        $this->locations = null;
+        $this->users = null;
+        $this->routes = null;
     }
 
     /**

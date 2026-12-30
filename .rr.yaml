@@ -1,0 +1,52 @@
+version: "3"
+
+server:
+  command: "php html/index.php"
+  env:
+    APP_RUNTIME: Baldinof\RoadRunnerBundle\Runtime\Runtime
+
+http:
+  address: 0.0.0.0:80
+  uploads:
+    forbid: [ ".php", ".exe", ".bat" ]
+  middleware: [ "gzip", "static" ]
+  static:
+    dir: "html"
+    forbid: [ ".php", ".htaccess" ]
+    allow:
+      - ".jpg"
+      - ".jpeg"
+      - ".gif"
+      - ".png"
+      - ".webp"
+      - ".svg"
+      - ".css"
+      - ".js"
+      - ".ico"
+      - ".xml"
+      - ".txt"
+      - ".woff"
+      - ".woff2"
+      - ".ttf"
+      - ".eot"
+    response:
+      # Not all assets have a version in their URL, so do not cache them for too long
+      Cache-Control: "public, max-age=604800"
+  pool:
+    num_workers: 5
+    max_jobs: 128
+    supervisor:
+      # A hanging request is killed instead of occupying a worker forever
+      exec_ttl: 60s
+      max_worker_memory: 256
+
+logs:
+  mode: production
+  channels:
+    http:
+      level: debug # Log all http requests, set to info to disable
+    server:
+      level: info # Everything written to worker stderr is logged
+      mode: raw
+    metrics:
+      level: error

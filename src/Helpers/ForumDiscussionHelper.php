@@ -13,8 +13,9 @@ use App\Repository\ForumDiscussionRepository;
 use App\Repository\ForumPostRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Contracts\Service\ResetInterface;
 
-class ForumDiscussionHelper
+class ForumDiscussionHelper implements ResetInterface
 {
     private ?ForumDiscussion $discussion = null;
 
@@ -35,6 +36,19 @@ class ForumDiscussionHelper
         private readonly ForumDiscussionRepository $forum_discussion_repository,
         private readonly ForumPostRepository $forum_post_repository,
     ) {
+    }
+
+    /**
+     * Services outlive a request in the RoadRunner workers, so the state has to be cleared between requests
+     */
+    public function reset(): void
+    {
+        $this->discussion = null;
+        $this->number_of_pages = null;
+        $this->number_of_posts = null;
+        $this->page_number = null;
+        $this->forum_jump = null;
+        $this->number_of_read_posts = null;
     }
 
     public function setDiscussion(ForumDiscussion $discussion): ForumDiscussionHelper

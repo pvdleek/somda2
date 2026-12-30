@@ -51,7 +51,7 @@ ant phpstan    # Static analysis
 
 ### Deployment
 ```bash
-ant deploy     # Setup + chown nginx:nginx + restart php-fpm
+docker compose up --build     # RoadRunner (see .rr.yaml), requires the PORT environment variable
 ```
 
 ## Key Patterns

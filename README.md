@@ -14,9 +14,9 @@ This is the Somda repository. It consists of:
 
 Somda has the following system requirements:
 - _PHP_, minimum version 8.1
-- PHP extensions _ctype_, _curl_, _gd_, _iconv_ and _json_
+- PHP extensions _ctype_, _curl_, _gd_, _iconv_, _intl_, _json_ and _sockets_
 - _MySQL_ or _MariaDB_
-- A webserver such as _Apache_ or _Nginx_
+- _RoadRunner_ as webserver, see https://roadrunner.dev. This is included in the Docker image
 - Preferably have _ant_ installed: https://github.com/apache/ant
 
 ### Getting started
@@ -35,6 +35,8 @@ Setting up a local environment requires the following steps:
   - `database/somda_tdr_s_e.sql`
 - Execute the command `ant setup`
 - Execute the command `ant update-database`
+- Download RoadRunner with `vendor/bin/rr get-binary --location bin`
+- Start the website on http://localhost:8080 with `bin/rr serve -c .rr.dev.yaml`
 
 ## Architecture
 

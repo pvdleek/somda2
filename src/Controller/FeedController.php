@@ -47,7 +47,8 @@ class FeedController
 
     public function imageAction(Request $request, string $location_name, ?int $day_number = null, ?string $start_time = null): BinaryFileResponse
     {
-        \header('Content-Type: image/png');
+        // This controller outlives the request in the RoadRunner workers
+        $this->line_number = 1;
 
         $limit = (int) $request->query->get('limit', self::DEFAULT_LIMIT);
         $image = \imagecreate(750, 15 * ($limit + 1));

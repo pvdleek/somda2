@@ -36,7 +36,6 @@ class KernelListener implements EventSubscriberInterface
         private readonly UserHelper $user_helper,
     ) {
         $this->stopwatch = new Stopwatch(true);
-        $this->stopwatch->start(self::STOPWATCH_NAME);
     }
 
     public static function getSubscribedEvents(): array
@@ -55,6 +54,10 @@ class KernelListener implements EventSubscriberInterface
         if (!$this->isShouldExecuteEventHandler($event)) {
             return;
         }
+
+        // This listener outlives the request in the RoadRunner workers, so the measurement starts with each request
+        $this->stopwatch->reset();
+        $this->stopwatch->start(self::STOPWATCH_NAME);
 
         $this->route = (string) $event->getRequest()->attributes->get('_route');
         $this->route_parameters = (array) $event->getRequest()->attributes->get('_route_params');
