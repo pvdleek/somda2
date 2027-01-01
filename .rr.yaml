@@ -9,7 +9,7 @@ http:
   address: 0.0.0.0:80
   uploads:
     forbid: [ ".php", ".exe", ".bat" ]
-  middleware: [ "gzip", "static" ]
+  middleware: [ "compression", "static" ]
   static:
     dir: "html"
     forbid: [ ".php", ".htaccess" ]

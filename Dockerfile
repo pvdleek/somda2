@@ -1,4 +1,4 @@
-FROM php:8.5-cli-alpine3.25
+FROM php:8.5-cli-alpine
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 
@@ -9,8 +9,8 @@ RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
 COPY docker/php.ini $PHP_INI_DIR/conf.d/zz-somda.ini
 
-RUN curl -L "https://github.com/roadrunner-server/roadrunner/releases/download/v2025.1.15/roadrunner-2025.1.15-linux-amd64.tar.gz" \
-    | tar -xz -C /usr/local/bin --strip-components=1 roadrunner-2025.1.15-linux-amd64/rr
+RUN curl -L "https://github.com/roadrunner-server/roadrunner/releases/download/v3.6.0/roadrunner-3.6.0-linux-amd64.tar.gz" \
+    | tar -xz -C /usr/local/bin --strip-components=1 roadrunner-3.6.0-linux-amd64/rr
 
 WORKDIR /var/www
 
