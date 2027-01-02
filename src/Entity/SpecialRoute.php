@@ -10,7 +10,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SpecialRouteRepository::class)]
-class SpecialRoute
+final class SpecialRoute
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

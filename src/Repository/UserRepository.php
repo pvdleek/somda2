@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\Persistence\ManagerRegistry;
@@ -13,7 +14,7 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * @extends ServiceEntityRepository<User>
  */
-class UserRepository extends ServiceEntityRepository
+final class UserRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -53,14 +54,17 @@ class UserRepository extends ServiceEntityRepository
      */
     public function countBirthdays(): int
     {
+        $today = new \DateTimeImmutable();
         $query_builder = $this->getEntityManager()
             ->createQueryBuilder()
             ->select('COUNT(u.id)')
             ->from(User::class, 'u')
             ->andWhere('u.active = TRUE')
             ->join('u.info', 'i')
-            ->andWhere('i.birth_date = :today')
-            ->setParameter('today', new \DateTime());
+            ->andWhere('MONTH(i.birth_date) = :month')
+            ->setParameter('month', (int) $today->format('n'), Types::INTEGER)
+            ->andWhere('DAY(i.birth_date) = :day')
+            ->setParameter('day', (int) $today->format('j'), Types::INTEGER);
         try {
             return (int) $query_builder->getQuery()->getSingleScalarResult();
         } catch (NonUniqueResultException | NoResultException) {
@@ -94,8 +98,8 @@ class UserRepository extends ServiceEntityRepository
             ->andWhere('u.activation_key IS NOT NULL')
             ->andWhere('u.register_timestamp >= :minimumDate')
             ->andWhere('u.register_timestamp < :maximumDate')
-            ->setParameter('minimumDate', new \DateTime('2016-01-01'))
-            ->setParameter('maximumDate', new \DateTime('-5 days'));
+            ->setParameter('minimumDate', new \DateTimeImmutable('2016-01-01'), Types::DATETIME_IMMUTABLE)
+            ->setParameter('maximumDate', new \DateTimeImmutable('-5 days'), Types::DATETIME_IMMUTABLE);
         return $query_builder->getQuery()->getResult();
     }
 }

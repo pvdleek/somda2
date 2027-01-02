@@ -18,7 +18,7 @@ use App\Repository\TrainTableYearRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Contracts\Service\ResetInterface;
 
-class SpotInputHelper implements ResetInterface
+final class SpotInputHelper implements ResetInterface
 {
     private ?TrainTableYear $train_table_year = null;
 
@@ -40,6 +40,7 @@ class SpotInputHelper implements ResetInterface
     /**
      * Services outlive a request in the RoadRunner workers, so the state has to be cleared between requests
      */
+    #[\Override]
     public function reset(): void
     {
         $this->train_table_year = null;
@@ -76,9 +77,11 @@ class SpotInputHelper implements ResetInterface
         $spot_id_array = [];
 
         foreach ($spot_lines as $line_number => $spot_line) {
-            $spot_input = $this->createSpotInputModelFromLine($base_location, $spot_line);
-            $spot_input->spot_date = $spot_date;
-            $spot_input->user = $user;
+            $spot_input = $this->createSpotInputModelFromLine($user, $spot_date, $base_location, $spot_line);
+            if ('' === $spot_input->train_number || '' === $spot_input->route_number) {
+                $this->flash_helper->add('error', 'Spot op regel '.($line_number + 1).' is niet volledig!');
+                continue;
+            }
 
             if (null !== $spot_id = $this->processSpotInput($spot_input)) {
                 $spot_id_array[] = $spot_id;
@@ -94,16 +97,16 @@ class SpotInputHelper implements ResetInterface
     {
         $this->initialize($spot_input->spot_date);
 
-        $train = $this->getTrainFromSpotInput($spot_input);
-        $route = $this->getRouteFromSpotInput($spot_input);
-
-        /** @var Position $position */
-        $position = $this->doctrine->getRepository(Position::class)->find($spot_input->position_id);
-
         if (null === $spot_input->location) {
             // We cannot process a spot without a location
             return null;
         }
+
+        $train = $this->getTrainFromSpotInput($spot_input);
+        $route = $this->getRouteFromSpotInput($spot_input, $spot_input->location);
+
+        /** @var Position $position */
+        $position = $this->doctrine->getRepository(Position::class)->find($spot_input->position_id);
 
         if (null === $spot_input->existing_spot_id) {
             // Search for an existing spot
@@ -140,7 +143,7 @@ class SpotInputHelper implements ResetInterface
         $spot->location = $spot_input->location;
         $spot_input->location->addSpot($spot);
         $spot->input_feedback_flag = $spot_input->feedback_flag;
-        if (\strlen($spot_input->extra) > 0 || \strlen($spot_input->user_extra) > 0) {
+        if (\strlen($spot_input->extra) > 0 || \strlen($spot_input->user_extra ?? '') > 0) {
             if (null !== $spot->extra) {
                 $spot_extra = $spot->extra;
             } else {
@@ -162,12 +165,13 @@ class SpotInputHelper implements ResetInterface
         return $spot->id;
     }
 
-    private function createSpotInputModelFromLine(Location $base_location, string $spot_line): SpotInput
-    {
-        $spot_input = new SpotInput();
-        $spot_input->location = $base_location;
-        $spot_input->position_id = 1;
-        $spot_input->extra = '';
+    private function createSpotInputModelFromLine(
+        User $user,
+        \DateTime $spot_date,
+        Location $base_location,
+        string $spot_line
+    ): SpotInput {
+        $spot_input = new SpotInput($user, $spot_date, $base_location);
 
         $spot_part = \explode(' ', $spot_line);
 
@@ -177,14 +181,15 @@ class SpotInputHelper implements ResetInterface
         if (count($spot_part) > 0) {
             $next_part = $this->getNextLineItem($spot_part, $spot_input);
 
-            if (\in_array(\strtoupper($next_part), $this->position_array, true)) {
+            $position_id = \array_search(\strtoupper($next_part), $this->position_array, true);
+            if (false !== $position_id) {
                 // The argument is a position
-                $spot_input->position_id = \array_search(\strtoupper($next_part), $this->position_array);
-                $next_part = \trim(\array_shift($spot_part));
+                $spot_input->position_id = $position_id;
+                $next_part = \trim(\array_shift($spot_part) ?? '');
             }
 
             if (\strlen($next_part) > 0 && $this->isLineItemLocation($next_part, $spot_input)) {
-                $next_part = \trim(\array_shift($spot_part));
+                $next_part = \trim(\array_shift($spot_part) ?? '');
             }
 
             // The rest of the parts form the extra information
@@ -199,9 +204,9 @@ class SpotInputHelper implements ResetInterface
      */
     private function getNextLineItem(array &$spot_part, SpotInput $spot_input): string
     {
-        $item = \trim(\array_shift($spot_part));
+        $item = \trim(\array_shift($spot_part) ?? '');
         if ($this->isLineItemLocation($item, $spot_input)) {
-            return \trim(\array_shift($spot_part));
+            return \trim(\array_shift($spot_part) ?? '');
         }
         return $item;
     }
@@ -223,7 +228,6 @@ class SpotInputHelper implements ResetInterface
 
     private function getTrainFromSpotInput(SpotInput $spot_input): Train
     {
-        /** @var Train|null $train */
         $train = $this->doctrine->getRepository(Train::class)->findOneBy(['number' => $spot_input->train_number]);
         if (null !== $train) {
             return $train;
@@ -247,9 +251,8 @@ class SpotInputHelper implements ResetInterface
         return $train;
     }
 
-    private function getRouteFromSpotInput(SpotInput $spot_input): Route
+    private function getRouteFromSpotInput(SpotInput $spot_input, Location $location): Route
     {
-        /** @var Route|null $route */
         $route = $this->doctrine->getRepository(Route::class)->findOneBy(['number' => $spot_input->route_number]);
         if (null === $route) {
             $route = new Route();
@@ -262,9 +265,10 @@ class SpotInputHelper implements ResetInterface
             return $route;
         }
 
-        if (\is_numeric($route->number)) {
+        $train_table_year_id = $this->train_table_year?->id;
+        if (\is_numeric($route->number) && null !== $this->train_table_year && null !== $train_table_year_id) {
             if (\count($route->getTrainTables()) > 0
-                && null === $route->getTrainTableFirstLastByDay($this->train_table_year->id, (int) $spot_input->spot_date->format('N'))
+                && null === $route->getTrainTableFirstLastByDay($train_table_year_id, (int) $spot_input->spot_date->format('N'))
             ) {
                 $spot_input->feedback_flag += Spot::INPUT_FEEDBACK_ROUTE_NOT_ON_DAY;
                 return $route;
@@ -273,7 +277,7 @@ class SpotInputHelper implements ResetInterface
             $train_table_exists = $this->train_table_repository->isExistingForSpot(
                 $this->train_table_year,
                 $route,
-                $spot_input->location,
+                $location,
                 (int) $spot_input->spot_date->format('N')
             );
             if (!$train_table_exists) {

@@ -12,11 +12,15 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-class SpotBulkEditLocation extends AbstractType
+/**
+ * @psalm-extends AbstractType<array<string, mixed>>
+ */
+final class SpotBulkEditLocation extends AbstractType
 {
     /**
      * @throws \Exception
      */
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -38,6 +42,7 @@ class SpotBulkEditLocation extends AbstractType
             ]);
     }
 
+    #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['defaultLocation' => null]);

@@ -9,7 +9,7 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 
-class EmailHelper
+final class EmailHelper
 {
     public function __construct(
         private readonly LoggerInterface $logger,
@@ -41,7 +41,7 @@ class EmailHelper
             return true;
         } catch (TransportExceptionInterface $exception) {
             $this->logger->critical(
-                'Failed to send email with subject "'.$subject.'" to user with id '.$user->id
+                'Failed to send email with subject "'.$subject.'" to user with id '.($user->id ?? '')
             );
             $this->logger->critical($exception->getMessage());
         }

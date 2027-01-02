@@ -7,7 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class ForumSearchList
+final class ForumSearchList
 {
     #[ORM\Id]
     #[ORM\ManyToOne(targetEntity: ForumSearchWord::class, inversedBy: 'lists')]

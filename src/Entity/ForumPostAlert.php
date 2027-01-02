@@ -11,7 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ForumPostAlertRepository::class)]
 #[ORM\Index(name: 'idx_somda_forum_alerts__postid', columns: ['postid'])]
-class ForumPostAlert
+final class ForumPostAlert
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

@@ -12,10 +12,14 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 
-class UserActivate extends AbstractType
+/**
+ * @psalm-extends AbstractType<UserEntity>
+ */
+final class UserActivate extends AbstractType
 {
-    public const FIELD_KEY = 'key';
+    public const string FIELD_KEY = 'key';
 
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -30,6 +34,7 @@ class UserActivate extends AbstractType
             ]);
     }
 
+    #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => UserEntity::class]);

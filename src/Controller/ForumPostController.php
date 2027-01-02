@@ -27,7 +27,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-class ForumPostController
+final class ForumPostController
 {
     public function __construct(
         private readonly SluggerInterface $slugger,
@@ -47,11 +47,12 @@ class ForumPostController
     {
         $this->user_helper->denyAccessUnlessGranted(RoleGenerics::ROLE_USER);
 
-        /** @var ForumPost|null $quoted_post */
         $quoted_post = $this->form_helper->getDoctrine()->getRepository(ForumPost::class)->find($id);
-        if (null === $quoted_post
-            || !$this->forum_authorization_helper->mayPost($quoted_post->discussion->forum, $this->user_helper->getUser())
-            || $quoted_post->discussion->locked
+        $discussion = $quoted_post?->discussion;
+        $forum = $discussion?->forum;
+        if (null === $quoted_post || null === $discussion || null === $forum
+            || !$this->forum_authorization_helper->mayPost($forum, $this->user_helper->getUser())
+            || $discussion->locked
         ) {
             throw new AccessDeniedException(
                 'The quoted post does not exist, the discussion is locked or the user may not view the discussion'
@@ -59,7 +60,7 @@ class ForumPostController
         }
 
         $user_is_moderator = $this->forum_authorization_helper->userIsModerator(
-            $quoted_post->discussion->forum,
+            $forum,
             $this->user_helper->getUser()
         );
 
@@ -76,29 +77,29 @@ class ForumPostController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $user = $user_is_moderator && $form->get('postAsModerator')->getData() ?
-                $this->user_helper->getModeratorUser() : $this->user_helper->getUser();
+                $this->user_helper->getModeratorUser() : $this->user_helper->getAuthenticatedUser();
             $this->form_helper->addPost(
-                $quoted_post->discussion,
+                $discussion,
                 $user,
                 $form->get('signature_on')->getData(),
                 $form->get('text')->getData()
             );
-            $this->handleFavoritesForAddedPost($quoted_post->discussion);
+            $this->handleFavoritesForAddedPost($discussion);
 
             return $this->form_helper->finishFormHandling('', RouteGenerics::ROUTE_FORUM_DISCUSSION, [
-                'id' => $quoted_post->discussion->id,
-                'name' => $this->slugger->slug($quoted_post->discussion->title),
+                'id' => $discussion->id,
+                'name' => $this->slugger->slug($discussion->title),
             ]);
         }
 
         $last_posts = $this->form_helper->getDoctrine()->getRepository(ForumPost::class)->findBy(
-            [ForumPostForm::FIELD_DISCUSSION => $quoted_post->discussion],
+            [ForumPostForm::FIELD_DISCUSSION => $discussion],
             [ForumPostForm::FIELD_TIMESTAMP => 'DESC'],
             10
         );
 
         return $this->template_helper->render('forum/reply.html.twig', [
-            TemplateHelper::PARAMETER_PAGE_TITLE => 'Forum - '.$quoted_post->discussion->title,
+            TemplateHelper::PARAMETER_PAGE_TITLE => 'Forum - '.$discussion->title,
             TemplateHelper::PARAMETER_FORM => $form->createView(),
             'post' => $quoted_post,
             'lastPosts' => $last_posts,
@@ -108,7 +109,7 @@ class ForumPostController
     private function handleFavoritesForAddedPost(ForumDiscussion $discussion): void
     {
         foreach ($discussion->getFavorites() as $favorite) {
-            if ($favorite->alerting === ForumFavorite::ALERTING_ON) {
+            if (null !== $favorite->user && $favorite->alerting === ForumFavorite::ALERTING_ON) {
                 $this->email_helper->sendEmail(
                     $favorite->user,
                     'Somda - Nieuwe forumreactie op "'.$discussion->title.'"',
@@ -127,17 +128,21 @@ class ForumPostController
     {
         $this->user_helper->denyAccessUnlessGranted(RoleGenerics::ROLE_USER);
 
-        /** @var ForumPost|null $post */
         $post = $this->form_helper->getDoctrine()->getRepository(ForumPost::class)->find($id);
         if (null === $post) {
             throw new AccessDeniedException('The post does not exist');
         }
+        $discussion = $post->discussion;
+        $forum = $discussion?->forum;
+        if (null === $discussion || null === $forum) {
+            throw new AccessDeniedException('The post does not belong to a discussion');
+        }
         $user_is_moderator = $this->forum_authorization_helper->userIsModerator(
-            $post->discussion->forum,
+            $forum,
             $this->user_helper->getUser()
         );
-        if (!$this->forum_authorization_helper->mayPost($post->discussion->forum, $this->user_helper->getUser())
-            || $post->discussion->locked
+        if (!$this->forum_authorization_helper->mayPost($forum, $this->user_helper->getUser())
+            || $discussion->locked
             || ($post->author !== $this->user_helper->getUser() && !$user_is_moderator)
         ) {
             throw new AccessDeniedException(
@@ -154,10 +159,10 @@ class ForumPostController
                 CheckboxType::class,
                 [FormGenerics::KEY_LABEL => 'Bewerken als moderator']
             );
-            $post_nr_in_discussion = $this->forum_discussion_repository->getPostNumberInDiscussion($post->discussion, $post->id);
+            $post_nr_in_discussion = $this->forum_discussion_repository->getPostNumberInDiscussion($discussion, $id);
             if ($post_nr_in_discussion === 0) {
                 $form->add(ForumPostForm::FIELD_TITLE, TextType::class, [
-                    FormGenerics::KEY_DATA => $post->discussion->title,
+                    FormGenerics::KEY_DATA => $discussion->title,
                     FormGenerics::KEY_LABEL => 'Onderwerp van de discussie',
                     FormGenerics::KEY_REQUIRED => true,
                 ]);
@@ -165,26 +170,31 @@ class ForumPostController
         }
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->editPost($form, $post);
+            $this->editPost($form, $post, $discussion);
 
             return $this->form_helper->finishFormHandling('', RouteGenerics::ROUTE_FORUM_DISCUSSION, [
-                'id' => $post->discussion->id,
-                'name' => $this->slugger->slug($post->discussion->title)
+                'id' => $discussion->id,
+                'name' => $this->slugger->slug($discussion->title)
             ]);
         }
 
         return $this->template_helper->render('forum/edit.html.twig', [
-            TemplateHelper::PARAMETER_PAGE_TITLE => 'Forum - '.$post->discussion->title,
+            TemplateHelper::PARAMETER_PAGE_TITLE => 'Forum - '.$discussion->title,
             TemplateHelper::PARAMETER_FORM => $form->createView(),
             'post' => $post,
         ]);
     }
 
     /**
+     * @param FormInterface<*> $form
      * @throws \Exception
      */
-    private function editPost(FormInterface $form, ForumPost $post): void
+    private function editPost(FormInterface $form, ForumPost $post, ForumDiscussion $discussion): void
     {
+        if (null === $post->text) {
+            throw new \LogicException('The post does not have a text');
+        }
+
         if ($form->has(ForumPostForm::FIELD_EDIT_AS_MODERATOR)
             && $form->get(ForumPostForm::FIELD_EDIT_AS_MODERATOR)->getData()
         ) {
@@ -194,7 +204,7 @@ class ForumPostController
         }
 
         if ($form->has(ForumPostForm::FIELD_TITLE)) {
-            $post->discussion->title = $form->get(ForumPostForm::FIELD_TITLE)->getData();
+            $discussion->title = $form->get(ForumPostForm::FIELD_TITLE)->getData();
         }
 
         $post->edit_timestamp = new \DateTime();

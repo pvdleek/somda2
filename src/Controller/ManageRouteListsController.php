@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
-class ManageRouteListsController
+final class ManageRouteListsController
 {
     public function __construct(
         private readonly UserHelper $user_helper,
@@ -77,7 +77,7 @@ class ManageRouteListsController
             return $this->form_helper->finishFormHandling(
                 $message,
                 'manage_route_lists_year',
-                ['id' => $route_list->train_table_year->id]
+                ['id' => $route_list->train_table_year?->id]
             );
         }
 
@@ -91,7 +91,6 @@ class ManageRouteListsController
     private function getOrCreateRouteList(int $year_id, int $id): RouteList
     {
         if ($id > 0) {
-            /** @var RouteList|null $route_list */
             $route_list = $this->form_helper->getDoctrine()->getRepository(RouteList::class)->find($id);
             if (null === $route_list) {
                 throw new AccessDeniedException('This route_list does not exist');

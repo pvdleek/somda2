@@ -12,7 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'forum_last_read')]
-class ForumLastRead
+final class ForumLastRead
 {
     #[ORM\Id]
     #[ORM\Column(name: 'uid', type: 'integer', nullable: false, options: ['unsigned' => true])]

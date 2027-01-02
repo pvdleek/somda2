@@ -9,7 +9,7 @@ use App\Helpers\TemplateHelper;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\Response;
 
-class HelpController
+final class HelpController
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,

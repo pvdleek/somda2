@@ -7,7 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class Poi
+final class Poi
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

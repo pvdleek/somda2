@@ -11,7 +11,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[ORM\Entity(repositoryClass: StatisticRepository::class)]
 #[ORM\UniqueConstraint(name: 'unq_somda_stats__datum', columns: ['datum'])]
 #[UniqueEntity(fields: ['datum'])]
-class Statistic
+final class Statistic
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

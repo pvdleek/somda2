@@ -11,7 +11,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
-class BannerController
+final class BannerController
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -24,7 +24,6 @@ class BannerController
      */
     public function clickOutAction(Request $request, int $id): RedirectResponse
     {
-        /** @var Banner|null $banner */
         $banner = $this->doctrine->getRepository(Banner::class)->find($id);
         if (null === $banner) {
             return $this->redirect_helper->redirectToRoute('home');
@@ -33,7 +32,7 @@ class BannerController
         $banner_hit = new BannerHit();
         $banner_hit->banner = $banner;
         $banner_hit->timestamp = new \DateTime();
-        $banner_hit->ip_address = \ip2long($request->getClientIp());
+        $banner_hit->ip_address = (int) \ip2long($request->getClientIp() ?? '');
 
         $this->doctrine->getManager()->persist($banner_hit);
         $this->doctrine->getManager()->flush();

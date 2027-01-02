@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response as Response;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
-class SpotInputController
+final class SpotInputController
 {
     public function __construct(
         private readonly FormHelper $form_helper,
@@ -44,10 +44,10 @@ class SpotInputController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $spot_lines = \array_filter(\preg_split('/$\R?^/m', $form->get('spots')->getData()));
+            $spot_lines = \array_filter(\preg_split('/$\R?^/m', $form->get('spots')->getData()) ?: []);
             $spot_id_array = $this->spot_input_helper->processSpotLines(
                 $spot_lines,
-                $this->user_helper->getUser(),
+                $this->user_helper->getAuthenticatedUser(),
                 $form->get('date')->getData(),
                 $form->get('location')->getData()
             );

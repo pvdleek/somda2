@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class SettingsController
+final class SettingsController
 {
     public function __construct(
         private readonly FormHelper $form_helper,

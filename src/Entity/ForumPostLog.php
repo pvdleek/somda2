@@ -8,11 +8,11 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
-class ForumPostLog
+final class ForumPostLog
 {
-    public const ACTION_POST_NEW = 0;
-    public const ACTION_POST_EDIT = 1;
-    public const ACTION_VALUES = [self::ACTION_POST_NEW, self::ACTION_POST_EDIT];
+    public const int ACTION_POST_NEW = 0;
+    public const int ACTION_POST_EDIT = 1;
+    public const array ACTION_VALUES = [self::ACTION_POST_NEW, self::ACTION_POST_EDIT];
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

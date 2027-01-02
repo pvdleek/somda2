@@ -17,7 +17,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     hidden: false,
 )]
 
-class ProcessIFFCommand extends Command
+final class ProcessIFFCommand extends Command
 {
     public function __construct(
         private readonly OfficialTrainTableHelper $train_table_helper,
@@ -28,6 +28,7 @@ class ProcessIFFCommand extends Command
     /**
      *
      */
+    #[\Override]
     protected function configure(): void
     {
         $this
@@ -41,6 +42,7 @@ class ProcessIFFCommand extends Command
     /**
      * @throws \Exception
      */
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         // Get the ZIP from the NDOV loket and extract it to the directory
@@ -68,7 +70,11 @@ class ProcessIFFCommand extends Command
 
     private function getZipFile(string $zip_file): void
     {
-        \file_put_contents('/tmp/iff.zip', \file_get_contents($zip_file));
+        $contents = \file_get_contents($zip_file);
+        if (false === $contents) {
+            throw new \RuntimeException('Could not download '.$zip_file);
+        }
+        \file_put_contents('/tmp/iff.zip', $contents);
 
         $zip = new \ZipArchive();
         $zip->open('/tmp/iff.zip');

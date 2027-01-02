@@ -16,14 +16,14 @@ use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
-class StaticDataHelper implements ResetInterface, RuntimeExtensionInterface
+final class StaticDataHelper implements ResetInterface, RuntimeExtensionInterface
 {
     use DateTrait;
 
     /**
      * Characteristic names for which a short series code (e.g. S61 or IC18) is available in the forum
      */
-    private const SERIES_CODE_PREFIXES = [
+    private const array SERIES_CODE_PREFIXES = [
         'SPR' => 'S',
         'IC' => 'IC',
     ];
@@ -46,6 +46,7 @@ class StaticDataHelper implements ResetInterface, RuntimeExtensionInterface
     /**
      * Services outlive a request in the RoadRunner workers, so the state has to be cleared between requests
      */
+    #[\Override]
     public function reset(): void
     {
         $this->locations = null;
@@ -62,7 +63,7 @@ class StaticDataHelper implements ResetInterface, RuntimeExtensionInterface
         if (null === $this->locations) {
             $this->loadStaticData();
         }
-        return $this->locations;
+        return $this->locations ?? [];
     }
 
     /**
@@ -74,7 +75,7 @@ class StaticDataHelper implements ResetInterface, RuntimeExtensionInterface
         if (null === $this->users) {
             $this->loadStaticData();
         }
-        return $this->users;
+        return $this->users ?? [];
     }
 
     /**
@@ -86,7 +87,7 @@ class StaticDataHelper implements ResetInterface, RuntimeExtensionInterface
         if (null === $this->routes) {
             $this->loadStaticData();
         }
-        return $this->routes;
+        return $this->routes ?? [];
     }
 
     /**
@@ -98,12 +99,10 @@ class StaticDataHelper implements ResetInterface, RuntimeExtensionInterface
         $this->users = [];
         $this->routes = [];
 
-        /** @var Location $location */
         foreach ($this->doctrine->getRepository(Location::class)->findAll() as $location) {
             $this->locations[$location->name] = $location->description;
         }
 
-        /** @var Jargon $jargon */
         foreach ($this->doctrine->getRepository(Jargon::class)->findAll() as $jargon) {
             $this->locations[$jargon->term] = $jargon->description;
         }
@@ -111,10 +110,11 @@ class StaticDataHelper implements ResetInterface, RuntimeExtensionInterface
         /** @var UserRepository $user_repository */
         $user_repository = $this->doctrine->getRepository(User::class);
         foreach ($user_repository->findActiveForStaticData() as $user) {
-            $this->users['@'.$user['username']] = \strlen($user['name'] ?? '') > 0 ? $user['name'] : $user['username'];
+            $username = $user['username'];
+            $name = $user['name'] ?? '';
+            $this->users['@'.$username] = '' !== $name ? $name : $username;
         }
 
-        /** @var TrainsForForum $train */
         foreach ($this->doctrine->getRepository(TrainsForForum::class)->findAll() as $train) {
             $this->routes[$train->train_number] = \sprintf(
                 $this->translator->trans('trainTable.forum.route'),
@@ -146,7 +146,7 @@ class StaticDataHelper implements ResetInterface, RuntimeExtensionInterface
      */
     private function addSeriesRouteNumber(array $route): void
     {
-        $series_route_number = (int) (100 * \floor($route[TrainTableRepository::FIELD_ROUTE_NUMBER] / 100));
+        $series_route_number = 100 * \intdiv((int) $route[TrainTableRepository::FIELD_ROUTE_NUMBER], 100);
         if (!isset($this->routes[$series_route_number])) {
             $this->routes[$series_route_number] = $this->getSeriesDescription($series_route_number, $route);
         }

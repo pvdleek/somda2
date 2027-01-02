@@ -15,12 +15,12 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Index(name: 'idx_somda_forum_posts__authorid', columns: ['authorid'])]
 #[ORM\Index(name: 'idx_somda_forum_posts__discussionid', columns: ['discussionid'])]
 #[ORM\Index(name: 'idx_somda_forum_posts__discussionid_timestamp', columns: ['discussionid', 'timestamp'])]
-class ForumPost
+final class ForumPost
 {
-    public const WIKI_CHECK_NOT_CHECKED = 0;
-    public const WIKI_CHECK_OK = 1;
-    public const WIKI_CHECK_N_A = 2;
-    public const WIKI_CHECK_VALUES = [self::WIKI_CHECK_NOT_CHECKED, self::WIKI_CHECK_OK, self::WIKI_CHECK_N_A];
+    public const int WIKI_CHECK_NOT_CHECKED = 0;
+    public const int WIKI_CHECK_OK = 1;
+    public const int WIKI_CHECK_N_A = 2;
+    public const array WIKI_CHECK_VALUES = [self::WIKI_CHECK_NOT_CHECKED, self::WIKI_CHECK_OK, self::WIKI_CHECK_N_A];
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

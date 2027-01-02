@@ -10,10 +10,10 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: BannerRepository::class)]
-class Banner
+final class Banner
 {
-    public const LOCATION_HEADER = 'header';
-    public const LOCATION_FORUM = 'forum';
+    public const string LOCATION_HEADER = 'header';
+    public const string LOCATION_FORUM = 'forum';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -69,7 +69,7 @@ class Banner
 
     #[ORM\ManyToOne(targetEntity: BannerCustomer::class, inversedBy: 'banners')]
     #[ORM\JoinColumn(name: 'customerid', referencedColumnName: 'id')]
-    public BannerCustomer $customer;
+    public ?BannerCustomer $customer = null;
 
     public function __construct()
     {

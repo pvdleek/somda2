@@ -8,6 +8,7 @@ use App\Entity\RouteList;
 use App\Entity\TrainTableFirstLast;
 use App\Entity\TrainTableYear;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\Persistence\ManagerRegistry;
@@ -29,7 +30,7 @@ class RouteListRepository extends ServiceEntityRepository
             ->select('r')
             ->from(RouteList::class, 'r')
             ->andWhere('r.train_table_year = :train_table_year')
-            ->setParameter('train_table_year', $train_table_year)
+            ->setParameter('train_table_year', $train_table_year->id, Types::INTEGER)
             ->andWhere(':route_number BETWEEN r.first_number AND r.last_number')
             ->setParameter('route_number', $route_number)
             ->setMaxResults(1);
@@ -50,7 +51,7 @@ class RouteListRepository extends ServiceEntityRepository
             ->select('r')
             ->from(RouteList::class, 'r')
             ->andWhere('r.train_table_year = :train_table_year')
-            ->setParameter('train_table_year', $train_table_year)
+            ->setParameter('train_table_year', $train_table_year->id, Types::INTEGER)
             ->join('r.routes', 'routes')
             ->addOrderBy('r.first_number', 'ASC');
         return $query_builder->getQuery()->getResult();
@@ -79,7 +80,7 @@ class RouteListRepository extends ServiceEntityRepository
             ->join('f.first_location', 'fl')
             ->join('f.last_location', 'll')
             ->andWhere('r.train_table_year = :train_table_year')
-            ->setParameter('train_table_year', $train_table_year)
+            ->setParameter('train_table_year', $train_table_year->id, Types::INTEGER)
             ->addGroupBy('r.id')
             ->addGroupBy('fl.name')
             ->addGroupBy('ll.name');

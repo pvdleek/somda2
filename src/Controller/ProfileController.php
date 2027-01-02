@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
-class ProfileController
+final class ProfileController
 {
     public function __construct(
         private readonly FormFactoryInterface $form_factory,
@@ -42,7 +42,7 @@ class ProfileController
             if (!$this->user_helper->userIsLoggedIn()) {
                 throw new AccessDeniedException('The user is not logged in');
             }
-            $user = $this->user_helper->getUser();
+            $user = $this->user_helper->getAuthenticatedUser();
         } else {
             $user = $this->doctrine->getRepository(User::class)->find($id);
             if (null === $user) {
@@ -52,7 +52,7 @@ class ProfileController
 
         $form = null;
         if ($user === $this->user_helper->getUser()) {
-            $form = $this->form_factory->create(UserInfo::class, $this->user_helper->getUser()->info);
+            $form = $this->form_factory->create(UserInfo::class, $user->info);
 
             $form->handleRequest($request);
             if ($form->isSubmitted() && $form->isValid()) {
@@ -75,21 +75,21 @@ class ProfileController
     {
         $this->user_helper->denyAccessUnlessGranted(RoleGenerics::ROLE_USER);
 
-        /** @var User|null $user */
         $user = $this->doctrine->getRepository(User::class)->find($id);
         if (null === $user) {
             throw new AccessDeniedException('This user does not exist');
         }
 
+        $current_user = $this->user_helper->getAuthenticatedUser();
         $form = $this->form_factory->create(
             UserMail::class,
             null,
-            ['isModerator' => $this->user_helper->getUser()->hasRole(RoleGenerics::ROLE_ADMIN)]
+            ['isModerator' => $current_user->hasRole(RoleGenerics::ROLE_ADMIN)]
         );
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             if ($form->get('senderOption')->getData() === 'moderator') {
-                if (!$this->user_helper->getUser()->hasRole(RoleGenerics::ROLE_ADMIN)) {
+                if (!$current_user->hasRole(RoleGenerics::ROLE_ADMIN)) {
                     throw new AccessDeniedException('The user is not a moderator');
                 }
                 $from = ['mods@somda.nl', 'Somda moderator'];
@@ -103,17 +103,17 @@ class ProfileController
                     ['user' => $user, 'text' => $form->get('text')->getData()]
                 );
             } elseif ($form->get('senderOption')->getData() === 'direct') {
-                $from = [$this->user_helper->getUser()->email, $this->user_helper->getUser()->username];
+                $from = [$current_user->email, $current_user->username];
                 $template = 'user-mail-direct';
             } else {
-                $from = ['noreply@somda.nl', $this->user_helper->getUser()->username];
+                $from = ['noreply@somda.nl', $current_user->username];
                 $template = 'user-mail-anonymous';
             }
             $this->email_helper->sendEmail(
                 $user,
                 $form->get('subject')->getData(),
                 $template,
-                ['sender' => $this->user_helper->getUser(), 'from' => $from, 'text' => $form->get('text')->getData()]
+                ['sender' => $current_user, 'from' => $from, 'text' => $form->get('text')->getData()]
             );
 
             $this->flash_helper->add(FlashHelper::FLASH_TYPE_INFORMATION, 'Je bericht is verzonden');

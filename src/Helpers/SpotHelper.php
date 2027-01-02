@@ -11,7 +11,7 @@ use App\Generics\DateGenerics;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
-class SpotHelper implements RuntimeExtensionInterface
+final class SpotHelper implements RuntimeExtensionInterface
 {
     public function __construct(
         private readonly TranslatorInterface $translator,
@@ -20,11 +20,17 @@ class SpotHelper implements RuntimeExtensionInterface
 
     public function getDisplaySpot(Spot $spot, bool $no_html = false): string
     {
+        if (null === $spot->train || null === $spot->route || null === $spot->position
+            || null === $spot->location || null === $spot->spot_date
+        ) {
+            return '';
+        }
+
         if (\is_numeric($spot->route->number)) {
             $translation = 'spot.display.numeric';
         } elseif ($spot->route->number === Route::SPECIAL_NO_SERVICE) {
             $translation = 'spot.display.noService';
-        } elseif (\in_array($spot->route->number, Route::SPECIAL_EXTRA_SERVICE)) {
+        } elseif (\in_array($spot->route->number, Route::SPECIAL_EXTRA_SERVICE, true)) {
             $translation = 'spot.display.extraService';
         } elseif ($spot->route->number === Route::SPECIAL_MEASURING) {
             $translation = 'spot.display.measuring';

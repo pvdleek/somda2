@@ -22,11 +22,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_somda_spots__uid', columns: ['uid'])]
 class Spot
 {
-    public const INPUT_FEEDBACK_TRAIN_NEW = 1;
-    public const INPUT_FEEDBACK_TRAIN_NEW_NO_PATTERN = 2;
-    public const INPUT_FEEDBACK_ROUTE_NEW = 4;
-    public const INPUT_FEEDBACK_ROUTE_NOT_ON_DAY = 8;
-    public const INPUT_FEEDBACK_ROUTE_NOT_ON_LOCATION = 16;
+    public const int INPUT_FEEDBACK_TRAIN_NEW = 1;
+    public const int INPUT_FEEDBACK_TRAIN_NEW_NO_PATTERN = 2;
+    public const int INPUT_FEEDBACK_ROUTE_NEW = 4;
+    public const int INPUT_FEEDBACK_ROUTE_NOT_ON_DAY = 8;
+    public const int INPUT_FEEDBACK_ROUTE_NOT_ON_LOCATION = 16;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -81,11 +81,11 @@ class Spot
         return [
             'id' => $this->id,
             'spot_date' => $this->spot_date,
-            'train' => $this->train->number,
-            'route' => $this->route->number,
-            'position' => $this->position->name,
-            'location' => $this->location->name,
-            'location_description' => $this->location->description,
+            'train' => $this->train?->number,
+            'route' => $this->route?->number,
+            'position' => $this->position?->name,
+            'location' => $this->location?->name,
+            'location_description' => $this->location?->description,
             'extra' => $this->extra ? $this->extra->extra : null,
             'user_extra' => $this->extra ? $this->extra->user_extra : null,
         ];

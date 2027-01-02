@@ -13,13 +13,17 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-class ForumDiscussionMove extends AbstractType
+/**
+ * @psalm-extends AbstractType<ForumDiscussion>
+ */
+final class ForumDiscussionMove extends AbstractType
 {
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('forum', EntityType::class, [
             FormGenerics::KEY_CHOICE_LABEL => function (ForumForum $forum) {
-                return $forum->category->name.' - '.$forum->name;
+                return ($forum->category->name ?? '').' - '.$forum->name;
             },
             FormGenerics::KEY_CLASS => ForumForum::class,
             FormGenerics::KEY_LABEL => 'Kies een nieuw locatie',
@@ -34,6 +38,7 @@ class ForumDiscussionMove extends AbstractType
         ]);
     }
 
+    #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => ForumDiscussion::class]);

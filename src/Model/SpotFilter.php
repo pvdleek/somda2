@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Model;
 
-class SpotFilter
+final class SpotFilter
 {
     public ?string $location = null;
 
@@ -23,11 +23,7 @@ class SpotFilter
     {
         $this->location = \strlen($parameters[0]) > 0 ? $parameters[0] : null;
         $this->day_number = (int) $parameters[1];
-        try {
-            $this->spot_date = \strlen($parameters[2]) > 0 ? \DateTime::createFromFormat('d-m-Y', $parameters[2]) : null;
-        } catch (\Exception) {
-            $this->spot_date = null;
-        }
+        $this->spot_date = \DateTime::createFromFormat('d-m-Y', $parameters[2]) ?: null;
         $this->train_number = \strlen($parameters[3]) > 0 ? $parameters[3] : null;
         $this->route_number = \strlen($parameters[4]) > 0 ? $parameters[4] : null;
     }

@@ -18,7 +18,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     hidden: false,
 )]
 
-class LinkTrainsToNamingPatternCommand extends Command
+final class LinkTrainsToNamingPatternCommand extends Command
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -26,11 +26,11 @@ class LinkTrainsToNamingPatternCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         /** @var TrainNamePattern[] $patterns */
         $patterns = $this->doctrine->getRepository(TrainNamePattern::class)->findBy([], ['order' => 'ASC']);
-        /** @var Train[] $trains */
         $trains = $this->doctrine->getRepository(Train::class)->findAll();
 
         foreach ($trains as $train) {

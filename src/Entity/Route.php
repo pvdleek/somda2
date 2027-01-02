@@ -12,10 +12,10 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\UniqueConstraint(name: 'unq_somda_trein__treinnr', columns: ['treinnr'])]
 class Route
 {
-    public const SPECIAL_NO_SERVICE = 'GDST';
-    public const SPECIAL_EXTRA_SERVICE = ['LLT', 'LM', 'CARGO', 'REIZ', 'RG', 'WTR'];
-    public const SPECIAL_MEASURING = 'MEET';
-    public const SPECIAL_CHECKING = 'SCHOUW';
+    public const string SPECIAL_NO_SERVICE = 'GDST';
+    public const array SPECIAL_EXTRA_SERVICE = ['LLT', 'LM', 'CARGO', 'REIZ', 'RG', 'WTR'];
+    public const string SPECIAL_MEASURING = 'MEET';
+    public const string SPECIAL_CHECKING = 'SCHOUW';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -82,7 +82,7 @@ class Route
     public function getTrainTableFirstLastByDay(int $train_table_year_id, int $day_number): ?TrainTableFirstLast
     {
         foreach ($this->getTrainTableFirstLasts() as $train_table_first_last) {
-            if ($train_table_year_id === $train_table_first_last->train_table_year->id
+            if ($train_table_year_id === $train_table_first_last->train_table_year?->id
                 && $day_number === $train_table_first_last->day_number
             ) {
                 return $train_table_first_last;

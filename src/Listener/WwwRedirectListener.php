@@ -10,10 +10,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
-class WwwRedirectListener implements EventSubscriberInterface
+final class WwwRedirectListener implements EventSubscriberInterface
 {
-    private const MAIN_DOMAIN = 'somda.nl';
+    private const string MAIN_DOMAIN = 'somda.nl';
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         // Before the router (32), so unknown paths are redirected as well

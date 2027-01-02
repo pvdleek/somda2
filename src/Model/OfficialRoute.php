@@ -12,15 +12,15 @@ use App\Entity\Transporter;
  * @package App\Model
  * Used in the OfficialTrainTableHelper as a model for the routes
  */
-class OfficialRoute
+final class OfficialRoute
 {
     public int $order = 1;
 
-    public Route $route;
-
-    public Transporter $transporter;
-
-    public int $first_stop_number;
-
-    public int $last_stop_number;
+    public function __construct(
+        public Route $route,
+        public Transporter $transporter,
+        public int $first_stop_number,
+        public int $last_stop_number,
+    ) {
+    }
 }

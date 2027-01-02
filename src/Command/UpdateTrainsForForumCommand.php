@@ -20,7 +20,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     hidden: false,
 )]
 
-class UpdateTrainsForForumCommand extends Command
+final class UpdateTrainsForForumCommand extends Command
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -33,6 +33,7 @@ class UpdateTrainsForForumCommand extends Command
     /**
      * @throws \Exception
      */
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         /** @var TrainTableYear $train_table_year */

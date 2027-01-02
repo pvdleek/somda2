@@ -6,7 +6,7 @@ use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
-class UserDisplayHelper implements RuntimeExtensionInterface
+final class UserDisplayHelper implements RuntimeExtensionInterface
 {
     public function __construct(
         private readonly TranslatorInterface $translator,

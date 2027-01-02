@@ -10,8 +10,12 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 
-class ForumPostAlertNote extends AbstractType
+/**
+ * @psalm-extends AbstractType<array<string, mixed>>
+ */
+final class ForumPostAlertNote extends AbstractType
 {
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder

@@ -20,11 +20,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-class ForumModerateController
+final class ForumModerateController
 {
-    public const ACTION_CLOSE = 'close';
-    public const ACTION_OPEN = 'open';
-    public const ACTION_MOVE = 'move';
+    public const string ACTION_CLOSE = 'close';
+    public const string ACTION_OPEN = 'open';
+    public const string ACTION_MOVE = 'move';
 
     public function __construct(
         private readonly SluggerInterface $slugger,
@@ -85,9 +85,9 @@ class ForumModerateController
         if ($form->isSubmitted() && $form->isValid()) {
             $oldest_post = $this->movePostsAndGetOldest($discussion1, $discussion2, $new_discussion);
 
-            $new_discussion->author = $oldest_post->author;
+            $new_discussion->author = $oldest_post->author ?? $discussion1->author;
             $new_discussion->title = $form->get('title')->getData();
-            $new_discussion->viewed = (int) $discussion1->viewed + (int) $discussion2->viewed;
+            $new_discussion->viewed = $discussion1->viewed + $discussion2->viewed;
             $this->form_helper->getDoctrine()->getManager()->persist($new_discussion);
             $this->form_helper->getDoctrine()->getManager()->remove($discussion1);
             $this->form_helper->getDoctrine()->getManager()->remove($discussion2);
@@ -107,8 +107,8 @@ class ForumModerateController
         ]);
     }
 
-    private function movePostsAndGetOldest(ForumDiscussion $discussion1, ForumDiscussion $discussion2, ForumDiscussion $new_discussion): ForumPost {
-        /** @var ForumPost|null $oldest_post */
+    private function movePostsAndGetOldest(ForumDiscussion $discussion1, ForumDiscussion $discussion2, ForumDiscussion $new_discussion): ?ForumPost
+    {
         $oldest_post = null;
         foreach ($discussion1->getPosts() as $post) {
             if (null === $oldest_post || $post->timestamp < $oldest_post->timestamp) {
@@ -150,6 +150,9 @@ class ForumModerateController
 
         $post_ids = \array_filter(\explode(',', $post_ids));
         $first_post = $this->form_helper->getDoctrine()->getRepository(ForumPost::class)->find($post_ids[0]);
+        if (null === $first_post) {
+            throw new AccessDeniedException('The post does not exist');
+        }
 
         $new_discussion = new ForumDiscussion();
         $new_discussion->forum = $discussion->forum;
@@ -159,6 +162,9 @@ class ForumModerateController
 
         foreach ($post_ids as $post_id) {
             $post = $this->form_helper->getDoctrine()->getRepository(ForumPost::class)->find($post_id);
+            if (null === $post) {
+                throw new AccessDeniedException('The post does not exist');
+            }
             $post->discussion = $new_discussion;
         }
 
@@ -172,9 +178,10 @@ class ForumModerateController
 
     private function getDiscussion(int $id): ForumDiscussion
     {
-        /** @var ForumDiscussion|null $discussion */
         $discussion = $this->form_helper->getDoctrine()->getRepository(ForumDiscussion::class)->find($id);
-        if (null === $discussion || !$this->forum_authorization_helper->userIsModerator($discussion->forum, $this->user_helper->getUser())) {
+        if (null === $discussion || null === $discussion->forum
+            || !$this->forum_authorization_helper->userIsModerator($discussion->forum, $this->user_helper->getUser())
+        ) {
             throw new AccessDeniedException('The discussion does not exist of the user cannot moderate it');
         }
         return $discussion;

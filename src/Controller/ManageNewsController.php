@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
-class ManageNewsController
+final class ManageNewsController
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,

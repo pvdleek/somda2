@@ -13,6 +13,7 @@ use App\Model\DataTableOrder;
 use App\Model\Spot as SpotModel;
 use App\Model\SpotFilter;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\Query\Expr\Join;
@@ -22,10 +23,10 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * @extends ServiceEntityRepository<Spot>
  */
-class SpotRepository extends ServiceEntityRepository
+final class SpotRepository extends ServiceEntityRepository
 {
-    private const FIELD_SPOT_DATE = 'spot_date';
-    private const FIELD_LOCATION = 'location';
+    private const string FIELD_SPOT_DATE = 'spot_date';
+    private const string FIELD_LOCATION = 'location';
 
     /** @var array<string, string> */
     private static array $order_column = [
@@ -83,7 +84,7 @@ class SpotRepository extends ServiceEntityRepository
                     Join::WITH,
                     'BIT_AND(rd.id, POWER(2, s.day_number)) = POWER(2, s.day_number)'
                 )
-                ->setParameter('train_table_year', $train_table_year)
+                ->setParameter('train_table_year', $train_table_year->id, Types::INTEGER)
                 ->addGroupBy('s.id');
         }
 
@@ -100,7 +101,7 @@ class SpotRepository extends ServiceEntityRepository
             ->andWhere('s.id IN (:idArray)')
             ->setParameter('idArray', $id_array)
             ->andWhere('s.user = :user')
-            ->setParameter('user', $user);
+            ->setParameter('user', $user->id, Types::INTEGER);
         return $query_builder->getQuery()->getArrayResult();
     }
 
@@ -117,7 +118,7 @@ class SpotRepository extends ServiceEntityRepository
             ->andWhere('s.id IN (:idArray)')
             ->setParameter('idArray', $id_array)
             ->andWhere('s.user = :user')
-            ->setParameter('user', $user);
+            ->setParameter('user', $user->id, Types::INTEGER);
         return $query_builder->getQuery()->getResult();
     }
 
@@ -128,32 +129,13 @@ class SpotRepository extends ServiceEntityRepository
             ->select('COUNT(s.id)')
             ->from(Spot::class, 's');
         if (null !== $user) {
-            $query_builder->andWhere('s.user = :user')->setParameter('user', $user);
+            $query_builder->andWhere('s.user = :user')->setParameter('user', $user->id, Types::INTEGER);
         }
         try {
             return (int) $query_builder->getQuery()->getSingleScalarResult();
         } catch (NonUniqueResultException | NoResultException) {
             return 0;
         }
-    }
-
-    /**
-     * @return Spot[]
-     * @throws \Exception
-     */
-    public function findWithSpotFilter(int $max_months, SpotFilter $spot_filter): array
-    {
-        $query_builder = $this->getEntityManager()
-            ->createQueryBuilder()
-            ->select('s')
-            ->from(Spot::class, 's')
-            ->join('s.train', 't')
-            ->join('s.route', 'r')
-            ->join('s.location', 'l')
-            ->addOrderBy('s.timestamp', 'DESC');
-        $this->applySpotFilter($query_builder, $spot_filter, $max_months);
-
-        return $query_builder->getQuery()->getResult();
     }
 
     /**
@@ -195,7 +177,7 @@ class SpotRepository extends ServiceEntityRepository
         if (null === $spot_filter->spot_date) {
             $query_builder
                 ->andWhere('s.timestamp > :minDate')
-                ->setParameter('minDate', new \DateTime('-'.$max_months.' months'));
+                ->setParameter('minDate', new \DateTimeImmutable('-'.$max_months.' months'), Types::DATETIME_IMMUTABLE);
         } else {
             $query_builder
                 ->andWhere('s.spot_date = :'.self::FIELD_SPOT_DATE)
@@ -228,7 +210,7 @@ class SpotRepository extends ServiceEntityRepository
             ->join('s.route', 'r')
             ->leftJoin('s.extra', 'e')
             ->andWhere('s.user = :user')
-            ->setParameter('user', $user)
+            ->setParameter('user', $user->id, Types::INTEGER)
             ->setMaxResults($number_of_records)
             ->setFirstResult($offset);
 
@@ -257,7 +239,7 @@ class SpotRepository extends ServiceEntityRepository
             ->join('s.route', 'r')
             ->leftJoin('s.extra', 'e')
             ->andWhere('s.user = :user')
-            ->setParameter('user', $user);
+            ->setParameter('user', $user->id, Types::INTEGER);
 
         $this->filterOnSpotDate($query_builder, $spot_filter->spot_date);
         $this->filterOnLocation($query_builder, $spot_filter->location);
@@ -288,7 +270,7 @@ class SpotRepository extends ServiceEntityRepository
             ->join('s.train', 't')
             ->join('t.name_pattern', 'n')
             ->join('s.position', 'p')
-            ->setParameter('check_date', $check_date)
+            ->setParameter('check_date', \DateTimeImmutable::createFromMutable($check_date), Types::DATETIME_IMMUTABLE)
             ->addGroupBy('r.id')
             ->addGroupBy('n.id')
             ->addGroupBy('day_of_week');

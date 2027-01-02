@@ -15,7 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_somda_verk__description', columns: ['description'])]
 class Location
 {
-    public const UNKNOWN_NAME = 'Fout!';
+    public const string UNKNOWN_NAME = 'Fout!';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -39,7 +39,7 @@ class Location
 
     #[ORM\ManyToOne(targetEntity: LocationCategory::class, inversedBy: 'locations')]
     #[ORM\JoinColumn(name: 'landid', referencedColumnName: 'verk_catid')]
-    public LocationCategory $category;
+    public ?LocationCategory $category = null;
 
     /** @var Collection<int, TrainTable> */
     #[ORM\OneToMany(targetEntity: TrainTable::class, mappedBy: 'location')]

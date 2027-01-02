@@ -11,10 +11,14 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 
-class Contact extends AbstractType
+/**
+ * @psalm-extends AbstractType<array<string, mixed>>
+ */
+final class Contact extends AbstractType
 {
-    public const FIELD_EMAIL = 'email';
+    public const string FIELD_EMAIL = 'email';
 
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder

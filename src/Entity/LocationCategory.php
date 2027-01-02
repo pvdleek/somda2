@@ -9,9 +9,9 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class LocationCategory
+final class LocationCategory
 {
-    public const NO_LONGER_VALID_ID = 50;
+    public const int NO_LONGER_VALID_ID = 50;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

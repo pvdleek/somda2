@@ -10,7 +10,7 @@ use App\Model\StatisticSummary;
 use App\Repository\StatisticRepository;
 use Symfony\Component\HttpFoundation\Response;
 
-class StatisticsController
+final class StatisticsController
 {
     public function __construct(
         private readonly TemplateHelper $template_helper,

@@ -24,9 +24,9 @@ use Symfony\Component\Console\Output\OutputInterface;
     hidden: false,
 )]
 
-class UpdateRouteTrainsCommand extends Command
+final class UpdateRouteTrainsCommand extends Command
 {
-    private const CHECK_DATE_DAYS = 300;
+    private const int CHECK_DATE_DAYS = 300;
 
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -39,11 +39,13 @@ class UpdateRouteTrainsCommand extends Command
     /**
      * @throws \Exception
      */
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         /** @var TrainTableYear $train_table_year */
         $train_table_year = $this->train_table_year_repository->findTrainTableYearByDate(new \DateTime());
-        $check_date = max($train_table_year->start_date, new \DateTime('-'.self::CHECK_DATE_DAYS.' days'));
+        $oldest_check_date = new \DateTime('-'.self::CHECK_DATE_DAYS.' days');
+        $check_date = \max($train_table_year->start_date ?? $oldest_check_date, $oldest_check_date);
 
         $route_array = $this->spot_repository->findForRouteTrains($check_date);
         foreach ($route_array as $route_item) {

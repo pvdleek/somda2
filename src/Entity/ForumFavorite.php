@@ -8,12 +8,12 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
-class ForumFavorite
+final class ForumFavorite
 {
-    public const ALERTING_OFF = 0;
-    public const ALERTING_ON = 1;
-    public const ALERTING_SENT = 2;
-    public const ALERTING_VALUES = [self::ALERTING_OFF, self::ALERTING_ON, self::ALERTING_SENT];
+    public const int ALERTING_OFF = 0;
+    public const int ALERTING_ON = 1;
+    public const int ALERTING_SENT = 2;
+    public const array ALERTING_VALUES = [self::ALERTING_OFF, self::ALERTING_ON, self::ALERTING_SENT];
 
     #[ORM\Id]
     #[ORM\ManyToOne(targetEntity: ForumDiscussion::class, inversedBy: 'favorites')]

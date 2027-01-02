@@ -6,7 +6,7 @@ use App\Entity\RouteOperationDays;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
-class RouteOperationDaysHelper implements RuntimeExtensionInterface
+final class RouteOperationDaysHelper implements RuntimeExtensionInterface
 {
     public function __construct(
         private readonly TranslatorInterface $translator,

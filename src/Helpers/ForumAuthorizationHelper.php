@@ -6,17 +6,17 @@ use App\Entity\ForumForum;
 use App\Entity\User;
 use App\Generics\RoleGenerics;
 
-class ForumAuthorizationHelper
+final class ForumAuthorizationHelper
 {
     public function mayView(ForumForum $forum, ?User $user = null): bool
     {
         if ($forum->type === ForumForum::TYPE_PUBLIC || (null !== $user) && $user->hasRole(RoleGenerics::ROLE_ADMIN)) {
             return true;
         }
-        if (\in_array($forum->type, [ForumForum::TYPE_LOGGED_IN, ForumForum::TYPE_ARCHIVE])) {
+        if (\in_array($forum->type, [ForumForum::TYPE_LOGGED_IN, ForumForum::TYPE_ARCHIVE], true)) {
             return null !== $user;
         }
-        return \in_array($user, $forum->getModerators());
+        return \in_array($user, $forum->getModerators(), true);
     }
 
     public function mayPost(ForumForum $forum, ?User $user = null): bool
@@ -27,15 +27,15 @@ class ForumAuthorizationHelper
         if (null !== $user && !$user->active) {
             return false;
         }
-        if (\in_array($forum->type, [ForumForum::TYPE_PUBLIC, ForumForum::TYPE_LOGGED_IN])) {
+        if (\in_array($forum->type, [ForumForum::TYPE_PUBLIC, ForumForum::TYPE_LOGGED_IN], true)) {
             return null !== $user;
         }
-        return \in_array($user, $forum->getModerators()) || $user->hasRole(RoleGenerics::ROLE_ADMIN);
+        return $this->userIsModerator($forum, $user);
     }
 
     public function userIsModerator(ForumForum $forum, ?User $user = null): bool
     {
         return null !== $user
-            && (\in_array($user, $forum->getModerators()) || $user->hasRole(RoleGenerics::ROLE_ADMIN));
+            && (\in_array($user, $forum->getModerators(), true) || $user->hasRole(RoleGenerics::ROLE_ADMIN));
     }
 }

@@ -19,28 +19,28 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Service\ResetInterface;
 
-class RouteManagementHelper implements ResetInterface
+final class RouteManagementHelper implements ResetInterface
 {
     use DateTrait;
 
-    private const ROUTE_KEY_ROUTE_OPERATION_DAYS = 'routeOperationDays';
-    private const ROUTE_KEY_LINES = 'lines';
-    private const ROUTE_LINE_KEY_LOCATION = 'location';
-    private const ROUTE_LINE_KEY_ACTION = 'action';
-    private const ROUTE_LINE_KEY_TIME = 'time';
+    private const string ROUTE_KEY_ROUTE_OPERATION_DAYS = 'routeOperationDays';
+    private const string ROUTE_KEY_LINES = 'lines';
+    private const string ROUTE_LINE_KEY_LOCATION = 'location';
+    private const string ROUTE_LINE_KEY_ACTION = 'action';
+    private const string ROUTE_LINE_KEY_TIME = 'time';
 
     /**
      * All train-table fields are submitted as one JSON-encoded field, because a large train-table can contain
      * more than 1000 separate fields (7 days * stops * 3 fields), which would exceed PHP's max_input_vars
      */
-    public const SUBMITTED_FIELD_DATA = 'train_table_data';
+    public const string SUBMITTED_FIELD_DATA = 'train_table_data';
 
     private ?RouteList $route_list = null;
 
     private ?Route $route = null;
 
-    /** @var TrainTable[] */
-    private array $train_table_lines;
+    /** @var TrainTable[]|null */
+    private ?array $train_table_lines = null;
 
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -54,16 +54,31 @@ class RouteManagementHelper implements ResetInterface
     /**
      * Services outlive a request in the RoadRunner workers, so the state has to be cleared between requests
      */
+    #[\Override]
     public function reset(): void
     {
         $this->route_list = null;
         $this->route = null;
-        unset($this->train_table_lines);
+        $this->train_table_lines = null;
     }
 
     public function getRouteList(): RouteList
     {
+        if (null === $this->route_list) {
+            throw new \LogicException('Execute the setRouteListFromId() method first');
+        }
+
         return $this->route_list;
+    }
+
+    private function getTrainTableYear(): TrainTableYear
+    {
+        $train_table_year = $this->getRouteList()->train_table_year;
+        if (null === $train_table_year) {
+            throw new \LogicException('The routeList does not have a train_table_year');
+        }
+
+        return $train_table_year;
     }
 
     public function getRoute(): ?Route
@@ -76,12 +91,11 @@ class RouteManagementHelper implements ResetInterface
      */
     public function getTrainTableLines(): array
     {
-        return $this->train_table_lines;
+        return $this->train_table_lines ?? [];
     }
 
     public function setRouteListFromId(int $route_list_id): void
     {
-        /** @var RouteList|null $route_list */
         $route_list = $this->route_list_repository->find($route_list_id);
         if (null === $route_list) {
             throw new AccessDeniedException('This routeList does not exist');
@@ -105,8 +119,9 @@ class RouteManagementHelper implements ResetInterface
     {
         if (null !== $route_number) {
             // Check if the new route-number is in the correct range of the routeList
-            if ($route_number < $this->route_list->first_number || $route_number > $this->route_list->last_number) {
-                $route_list = $this->route_list_repository->findForRouteNumber($this->route_list->train_table_year, $route_number);
+            $current_route_list = $this->getRouteList();
+            if ($route_number < $current_route_list->first_number || $route_number > $current_route_list->last_number) {
+                $route_list = $this->route_list_repository->findForRouteNumber($this->getTrainTableYear(), $route_number);
                 if (null === $route_list) {
                     return false;
                 }
@@ -116,27 +131,33 @@ class RouteManagementHelper implements ResetInterface
             }
 
             $this->train_table_lines = $this->train_table_repository->findBy(
-                ['train_table_year' => $this->route_list->train_table_year, 'route' => $this->route],
+                ['train_table_year' => $this->getTrainTableYear(), 'route' => $this->route],
                 ['order' => 'ASC']
             );
 
             $this->route = $this->getNewRouteFromNumber($route_number);
 
-            if (!in_array($this->route_list, $this->route->getRouteLists())) {
-                $this->route->addRouteList($this->route_list);
-                $this->route_list->addRoute($this->route);
-            }
-            $this->doctrine->getManager()->persist($this->route);
+            $this->linkRouteToRouteList($this->route);
         }
 
-        if (!isset($this->train_table_lines)) {
+        if (null === $this->train_table_lines) {
             $this->train_table_lines = $this->train_table_repository->findBy(
-                ['train_table_year' => $this->route_list->train_table_year, 'route' => $this->route],
+                ['train_table_year' => $this->getTrainTableYear(), 'route' => $this->route],
                 ['order' => 'ASC']
             );
         }
 
         return true;
+    }
+
+    private function linkRouteToRouteList(Route $route): void
+    {
+        $route_list = $this->getRouteList();
+        if (!\in_array($route_list, $route->getRouteLists(), true)) {
+            $route->addRouteList($route_list);
+            $route_list->addRoute($route);
+        }
+        $this->doctrine->getManager()->persist($route);
     }
 
     private function getNewRouteFromNumber(int $route_number): Route
@@ -158,20 +179,21 @@ class RouteManagementHelper implements ResetInterface
      */
     public function handlePost(int $route_id, array $submitted_fields): bool
     {
+        $route = $this->route;
+        if (null === $route) {
+            throw new BadRequestHttpException('The train-table cannot be saved without a route');
+        }
+        $train_table_year = $this->getTrainTableYear();
         $route_day_array = $this->getRouteDayArray($this->getTrainTableFields($submitted_fields));
 
         if ($route_id === 0) {
-            if (!\in_array($this->route_list, $this->route->getRouteLists())) {
-                $this->route->addRouteList($this->route_list);
-                $this->route_list->addRoute($this->route);
-            }
-            $this->doctrine->getManager()->persist($this->route);
+            $this->linkRouteToRouteList($route);
         }
 
-        $this->removeExistingTrainTablesFromRoute($this->route_list->train_table_year, $this->route);
+        $this->removeExistingTrainTablesFromRoute($train_table_year, $route);
         $route_day_array = $this->getUniqueRouteDayArray($route_day_array);
 
-        return $this->saveRouteDay($route_day_array, $this->route_list->train_table_year, $this->route);
+        return $this->saveRouteDay($route_day_array, $train_table_year, $route);
     }
 
     /**
@@ -297,6 +319,13 @@ class RouteManagementHelper implements ResetInterface
         $ok_flag = true;
 
         foreach ($route_day_array as $route_day) {
+            $route_operation_days = $route_day[self::ROUTE_KEY_ROUTE_OPERATION_DAYS];
+            $first_line = \reset($route_day[self::ROUTE_KEY_LINES]);
+            $last_line = \end($route_day[self::ROUTE_KEY_LINES]);
+            if (null === $route_operation_days || false === $first_line || false === $last_line) {
+                throw new \LogicException('The route-operation-days or the train-table lines are missing');
+            }
+
             $order = 1;
             foreach ($route_day[self::ROUTE_KEY_LINES] as $route_day_line) {
                 $train_table = new TrainTable();
@@ -305,7 +334,7 @@ class RouteManagementHelper implements ResetInterface
                 $train_table->time = $this->timeDisplayToDatabase($route_day_line[self::ROUTE_LINE_KEY_TIME]);
                 $train_table->train_table_year = $train_table_year;
                 $train_table->route = $route;
-                $train_table->route_operation_days = $route_day[self::ROUTE_KEY_ROUTE_OPERATION_DAYS];
+                $train_table->route_operation_days = $route_operation_days;
                 $train_table->location = $this->findLocation($route_day_line[self::ROUTE_LINE_KEY_LOCATION], $ok_flag);
 
                 $this->doctrine->getManager()->persist($train_table);
@@ -313,10 +342,7 @@ class RouteManagementHelper implements ResetInterface
             }
 
             for ($day_number = 1; $day_number <= 7; ++$day_number) {
-                if ($route_day[self::ROUTE_KEY_ROUTE_OPERATION_DAYS]->isRunningOnDay($day_number - 1)) {
-                    $last_line = \end($route_day[self::ROUTE_KEY_LINES]);
-                    $first_line = \reset($route_day[self::ROUTE_KEY_LINES]);
-
+                if ($route_operation_days->isRunningOnDay($day_number - 1)) {
                     $train_table_first_last = new TrainTableFirstLast();
                     $train_table_first_last->train_table_year = $train_table_year;
                     $train_table_first_last->route = $route;
@@ -340,13 +366,15 @@ class RouteManagementHelper implements ResetInterface
 
     private function findLocation(string $location_name, bool &$ok_flag): Location
     {
-        /** @var Location|null $location */
         $location = $this->location_repository->findOneBy(['name' => $location_name]);
         if (null === $location) {
             $location = $this->location_repository->findOneBy(['name' => Location::UNKNOWN_NAME]);
+            if (null === $location) {
+                throw new \LogicException('The location '.Location::UNKNOWN_NAME.' does not exist');
+            }
             $ok_flag = false;
         }
-        
+
         return $location;
     }
 }

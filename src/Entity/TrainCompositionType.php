@@ -7,7 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class TrainCompositionType
+final class TrainCompositionType
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

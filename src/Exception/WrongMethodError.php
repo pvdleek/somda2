@@ -4,6 +4,6 @@ declare(strict_types=1);
 
 namespace App\Exception;
 
-class WrongMethodError extends \Exception
+final class WrongMethodError extends \Exception
 {
 }

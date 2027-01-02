@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
-class ManageTrainTablesController
+final class ManageTrainTablesController
 {
     public function __construct(
         private readonly FormHelper $form_helper,
@@ -60,11 +60,11 @@ class ManageTrainTablesController
         if (!$this->route_management_helper->setTrainTableLines($route_number)) {
             $this->form_helper->getFlashHelper()->add(
                 FlashHelper::FLASH_TYPE_ERROR,
-                'Het door jou opgegeven treinnummer '.$route_number.' past niet in de vastgelegde treinnummerlijst, neem contact op met het beheer'
+                'Het door jou opgegeven treinnummer '.($route_number ?? '').' past niet in de vastgelegde treinnummerlijst, neem contact op met het beheer'
             );
 
             return $this->form_helper->getRedirectHelper()->redirectToRoute('manage_train_tables_year_route_list', [
-                'year_id' => $this->route_management_helper->getRouteList()->train_table_year->id,
+                'year_id' => $this->route_management_helper->getRouteList()->train_table_year?->id,
                 'route_list_id' => $route_list_id
             ]);
         }
@@ -75,7 +75,7 @@ class ManageTrainTablesController
                     'Trein opgeslagen',
                     'manage_train_tables_year_route_list',
                     [
-                        'year_id' => $this->route_management_helper->getRouteList()->train_table_year->id,
+                        'year_id' => $this->route_management_helper->getRouteList()->train_table_year?->id,
                         'route_list_id' => $this->route_management_helper->getRouteList()->id,
                     ]
                 );
@@ -107,6 +107,9 @@ class ManageTrainTablesController
         $this->route_management_helper->setRouteFromId($route_id);
 
         $route = $this->route_management_helper->getRoute();
+        if (null === $route) {
+            throw new AccessDeniedException('This route does not exist');
+        }
         $route->removeRouteList($this->route_management_helper->getRouteList());
         $this->route_management_helper->getRouteList()->removeRoute($route);
 

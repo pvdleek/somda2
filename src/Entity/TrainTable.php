@@ -13,11 +13,11 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Index(name: 'idx_somda_tdr__tijd', columns: ['tijd'])]
 #[ORM\Index(name: 'idx_somda_tdr__locatieid', columns: ['locatieid'])]
 #[ORM\Index(name: 'idx_somda_tdr__treinid', columns: ['treinid'])]
-class TrainTable
+final class TrainTable
 {
     use DateTrait;
 
-    public const ACTION_VALUES = ['v', '-', '+', 'a'];
+    public const array ACTION_VALUES = ['v', '-', '+', 'a'];
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

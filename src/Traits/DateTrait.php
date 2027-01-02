@@ -33,8 +33,8 @@ trait DateTrait
             $database_time -= 1440;
         }
 
-        $hours = \floor($database_time / 60);
-        $minutes = \floor($database_time - ($hours * 60));
+        $hours = \intdiv($database_time, 60);
+        $minutes = $database_time - ($hours * 60);
         return ($hours <= 9 ? '0' : '').$hours.':'.($minutes <= 9 ? '0' : '').$minutes;
     }
 

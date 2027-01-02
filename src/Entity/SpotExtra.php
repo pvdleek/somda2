@@ -7,7 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class SpotExtra
+final class SpotExtra
 {
     #[ORM\Id]
     #[ORM\OneToOne(targetEntity: Spot::class, inversedBy: 'extra')]

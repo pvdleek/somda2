@@ -15,7 +15,7 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class LocationRepository extends ServiceEntityRepository
 {
-    private const PARAMETER_SEARCH = 'search';
+    private const string PARAMETER_SEARCH = 'search';
 
     public function __construct(ManagerRegistry $registry)
     {

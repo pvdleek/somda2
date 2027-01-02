@@ -6,7 +6,7 @@ namespace App\Model;
 
 use App\Traits\DateTrait;
 
-class Spot
+final class Spot
 {
     use DateTrait;
 

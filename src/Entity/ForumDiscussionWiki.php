@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
 #[ORM\Index(name: 'idx_somda_forum_discussion_wiki__discussionid', columns: ['discussionid'])]
-class ForumDiscussionWiki
+final class ForumDiscussionWiki
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

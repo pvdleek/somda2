@@ -7,7 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class PoiText
+final class PoiText
 {
     #[ORM\Id]
     #[ORM\OneToOne(targetEntity: Poi::class, inversedBy: 'text')]

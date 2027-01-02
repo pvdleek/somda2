@@ -12,9 +12,9 @@ use App\Entity\Transporter;
 use App\Model\OfficialRoute;
 use Doctrine\Persistence\ManagerRegistry;
 
-class OfficialTrainTableHelper
+final class OfficialTrainTableHelper
 {
-    private string $directory;
+    private string $directory = '';
 
     private int $current_stop_number = 0;
 
@@ -49,11 +49,11 @@ class OfficialTrainTableHelper
                         $first_date = \DateTime::createFromFormat('dmY', substr($line, 5, 8));
                         break;
                     case '#': // Unique identification, followed by the valid days
-                        if (null === $first_date) {
+                        if (null === $first_date || false === $first_date) {
                             throw new \Exception('No validity record found before footnote');
                         }
                         $footnote_id = (int) \substr($line, 1);
-                        $valid_days = \str_split(\fgets($handle));
+                        $valid_days = \str_split((string) \fgets($handle));
                         foreach ($valid_days as $position => $valid_day) {
                             if ($valid_day === '1') {
                                 $date = clone($first_date);
@@ -196,17 +196,17 @@ class OfficialTrainTableHelper
                     case '#': // Unique identification
                         break;
                     case '%': // Company and route-number
-                        $official_route_model = new OfficialRoute();
-                        $official_route_model->transporter = $this->getTransporter((int)substr($line, 1, 3));
-                        $official_route_model->route = $this->getOrCreateRoute((int)substr($line, 5, 5));
-                        $official_route_model->first_stop_number = (int) \substr($line, 18, 3);
-                        $official_route_model->last_stop_number = (int) \substr($line, 22, 3);
-
-                        $this->routes[] = $official_route_model;
+                        $transporter = $this->getTransporter((int) \substr($line, 1, 3));
+                        $this->routes[] = new OfficialRoute(
+                            $this->getOrCreateRoute((int) \substr($line, 5, 5)),
+                            $transporter,
+                            (int) \substr($line, 18, 3),
+                            (int) \substr($line, 22, 3)
+                        );
                         break;
                     case '-': // Footnote
                         $this->footnote = $this->doctrine->getRepository(OfficialFootnote::class)->findOneBy(
-                            ['footnote_id$footnote_id' => (int) \substr($line, 1, 5)]
+                            ['footnote_id' => (int) \substr($line, 1, 5)]
                         );
                         break;
                     case '&': // Characteristic
@@ -311,7 +311,6 @@ class OfficialTrainTableHelper
      */
     private function getTransporter(int $iff_code): Transporter
     {
-        /** @var Transporter|null $transporter */
         $transporter = $this->doctrine->getRepository(Transporter::class)->findOneBy(['iff_code' => $iff_code]);
         if (null === $transporter) {
             throw new \Exception('Transport with code '.$iff_code.' not found');
@@ -327,13 +326,13 @@ class OfficialTrainTableHelper
         if (null === $this->footnote) {
             throw new \Exception(
                 'Footnote is missing for saving train-table, location '.$location_name.', action '. $action .
-                ', time '.$time.', first route '.$this->routes[0]->route->number
+                ', time '.($time ?? '').', first route '.$this->routes[0]->route->number
             );
         }
         if (null === $this->characteristic) {
             throw new \Exception(
                 'Characteristic is missing for saving train-table, location '.$location_name.', action '. $action .
-                ', time '.$time.', first route '.$this->routes[0]->route->number
+                ', time '.($time ?? '').', first route '.$this->routes[0]->route->number
             );
         }
 
@@ -341,7 +340,7 @@ class OfficialTrainTableHelper
         if (null === $location) {
             throw new \Exception(
                 'Location not found when saving train-table, location '.$location_name.', action '. $action .
-                ', time '.$time.', first route '.$this->routes[0]->route->number
+                ', time '.($time ?? '').', first route '.$this->routes[0]->route->number
             );
         }
 

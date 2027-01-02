@@ -16,7 +16,7 @@ use ErrorException;
 /**
  * @extends ServiceEntityRepository<ForumForum>
  */
-class ForumForumRepository extends ServiceEntityRepository
+final class ForumForumRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -83,34 +83,6 @@ class ForumForumRepository extends ServiceEntityRepository
             return \array_column($rows, 'unread_count', 'forumid');
         } catch (DBALException | DBALDriverException | ErrorException) {
             return [];
-        }
-    }
-
-    public function getNumberOfUnreadDiscussionsInForum(int $forum_id, User $user): int
-    {
-        $max_query = '
-            SELECT `p`.`discussionid` AS `disc_id`, MAX(`p`.`timestamp`) AS `max_date_time`
-            FROM `forum_post` `p`
-            JOIN `forum_discussion` `d` ON `d`.`discussionid` = `p`.`discussionid`
-            WHERE `d`.`forumid` = :forum_id
-            GROUP BY `disc_id`';
-        $query = '
-            SELECT SUM(IF(IFNULL(`r`.`postid`, 0) < `p_max`.`postid`, 1, 0)) AS `number_of_discussions_unread`
-            FROM `forum_discussion` `d`
-            JOIN `user` `a` ON `a`.`uid` = `d`.`authorid`
-            JOIN `forum_post` `p_max` ON `p_max`.`discussionid` = `d`.`discussionid`
-            LEFT JOIN `forum_last_read` `r` ON `r`.`uid` = :user_id AND `r`.`discussionid` = `d`.`discussionid`
-            INNER JOIN ('.$max_query.') `m` ON `m`.`disc_id` = `d`.`discussionid`
-            WHERE `d`.`forumid` = :forum_id AND `p_max`.`timestamp` = `m`.`max_date_time`
-            GROUP BY `d`.`forumid`';
-        $connection = $this->getEntityManager()->getConnection();
-        try {
-            $statement = $connection->prepare($query);
-            $statement->bindValue('forum_id', $forum_id, ParameterType::INTEGER);
-            $statement->bindValue('user_id', $user->id, ParameterType::INTEGER);
-            return (int) $statement->executeQuery()->fetchOne();
-        } catch (DBALException | DBALDriverException | ErrorException) {
-            return 0;
         }
     }
 }

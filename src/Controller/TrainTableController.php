@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 
-class TrainTableController
+final class TrainTableController
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -42,7 +42,7 @@ class TrainTableController
         $submit = false;
 
         if (null === $train_table_year_id) {
-            $train_table_year_id = $this->train_table_year_repository->findTrainTableYearByDate(new \DateTime())->id;
+            $train_table_year_id = $this->train_table_year_repository->findTrainTableYearByDate(new \DateTime())?->id;
         } else {
             $submit = true;
             $this->train_table_helper->setTrainTableYear($train_table_year_id);
@@ -79,16 +79,16 @@ class TrainTableController
         $this->user_helper->denyAccessUnlessGranted(RoleGenerics::ROLE_PASSING_ROUTES);
 
         if (null === $day_number) {
-            $train_table_year_id = $this->train_table_year_repository->findTrainTableYearByDate(new \DateTime())->id;
+            $train_table_year_id = $this->train_table_year_repository->findTrainTableYearByDate(new \DateTime())?->id;
 
-            $day_number = \date('N');
+            $day_number = (int) \date('N');
             $start_time = \date('H:i', \time() - (60 * 15));
             $end_time = \date('H:i', \time() + (60 * 45));
 
             $passing_routes = [];
         } else {
             if ($train_table_year_id === 0) {
-                $train_table_year_id = $this->train_table_year_repository->findTrainTableYearByDate(new \DateTime())->id;
+                $train_table_year_id = $this->train_table_year_repository->findTrainTableYearByDate(new \DateTime())?->id;
             }
 
             $this->train_table_helper->setTrainTableYear($train_table_year_id);
@@ -148,7 +148,7 @@ class TrainTableController
         $pdf_options->set('isHtml5ParserEnabled', true);
 
         $dom_pdf = new Dompdf($pdf_options);
-        $dom_pdf->loadHtml($html);
+        $dom_pdf->loadHtml((string) $html);
         $dom_pdf->setPaper('A4', 'landscape');
         $dom_pdf->render();
 
@@ -166,7 +166,7 @@ class TrainTableController
             TemplateHelper::PARAMETER_PAGE_TITLE => 'Overzicht treinnummers',
             TemplateHelper::PARAMETER_TRAIN_TABLE_INDICES =>
                 $this->doctrine->getRepository(TrainTableYear::class)->findAll(),
-            TemplateHelper::PARAMETER_TRAIN_TABLE_INDEX_NUMBER => $routes_display->train_table_year->id,
+            TemplateHelper::PARAMETER_TRAIN_TABLE_INDEX_NUMBER => $routes_display->train_table_year?->id,
             'route_lists' => $routes_display->route_lists,
             'route_list_sections' => $routes_display->route_list_sections,
             'selected_route_list' => $routes_display->selected_route_list,

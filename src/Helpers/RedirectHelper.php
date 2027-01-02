@@ -9,7 +9,7 @@ use Symfony\Component\Routing\RouterInterface;
 
 class RedirectHelper
 {
-    private const REDIRECT_STATUS = 302;
+    private const int REDIRECT_STATUS = 302;
 
     public function __construct(
         private readonly RouterInterface $router,

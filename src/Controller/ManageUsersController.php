@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class ManageUsersController
+final class ManageUsersController
 {
     public function __construct(
         private readonly UserHelper $user_helper,

@@ -15,7 +15,7 @@ use App\Repository\TrainTableYearRepository;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 
-class SpotController
+final class SpotController
 {
     public function __construct(
         private readonly UserHelper $user_helper,
@@ -37,7 +37,7 @@ class SpotController
 
         return $this->redirect_helper->redirectToRoute(
             'train_table_search',
-            ['train_table_year_id' => $train_table_year->id, 'route_number' => $route_number]
+            ['train_table_year_id' => $train_table_year?->id, 'route_number' => $route_number]
         );
     }
 
@@ -58,7 +58,7 @@ class SpotController
                     FlashHelper::FLASH_TYPE_WARNING,
                     'Het is niet mogelijk om spots te bekijken zonder filter, kies minimaal 1 filter'
                 );
-            } else {
+            } elseif (null !== $train_table_year) {
                 $spots = $this->spot_repository->findRecentWithSpotFilter($max_months, $spot_filter, $train_table_year);
             }
         }

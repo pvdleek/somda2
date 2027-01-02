@@ -8,7 +8,7 @@ use App\Repository\ForumForumRepository;
 use App\Traits\SortTrait;
 use Doctrine\Persistence\ManagerRegistry;
 
-class ForumOverviewHelper
+final class ForumOverviewHelper
 {
     use SortTrait;
 
@@ -70,7 +70,7 @@ class ForumOverviewHelper
                 'description' => $forum['description'],
                 'order' => $forum['order'],
                 'number_of_discussions' => $forum['number_of_discussions'],
-                'number_of_unread_discussions' => (int) ($unread_counts_by_forum[(int) $forum['id']] ?? 0),
+                'number_of_unread_discussions' => $unread_counts_by_forum[(int) $forum['id']] ?? 0,
             ];
         }
         return $categories;

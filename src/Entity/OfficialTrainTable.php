@@ -13,7 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Index(name: 'idx_ott__ofo_id', columns: ['ott_ofo_id'])]
 #[ORM\Index(name: 'idx_ott__location_id', columns: ['ott_location_id'])]
 #[ORM\Index(name: 'idx_ott__route_id', columns: ['ott_route_id'])]
-class OfficialTrainTable
+final class OfficialTrainTable
 {
     use DateTrait;
 

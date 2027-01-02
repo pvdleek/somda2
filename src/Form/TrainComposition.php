@@ -14,20 +14,25 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-class TrainComposition extends AbstractType
+/**
+ * @psalm-extends AbstractType<TrainCompositionBase>
+ */
+final class TrainComposition extends AbstractType
 {
-    public const OPTION_MANAGEMENT_ROLE = 'managementRole';
+    public const string OPTION_MANAGEMENT_ROLE = 'managementRole';
 
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         /** @var TrainCompositionEntity $train_composition */
         $train_composition = $options['data'];
 
         for ($car = 1; $car <= TrainCompositionEntity::NUMBER_OF_CARS; ++$car) {
-            if (null !== $train_composition->getType()->getCar($car)) {
+            $car_label = $train_composition->getType()?->getCar($car);
+            if (null !== $car_label) {
                 $builder->add('car'.$car, TextType::class, [
                     FormGenerics::KEY_ATTRIBUTES => [FormGenerics::KEY_ATTRIBUTES_MAX_LENGTH => 15],
-                    FormGenerics::KEY_LABEL => $train_composition->getType()->getCar($car),
+                    FormGenerics::KEY_LABEL => $car_label,
                     FormGenerics::KEY_REQUIRED => false,
                 ]);
             }
@@ -63,6 +68,7 @@ class TrainComposition extends AbstractType
         }
     }
 
+    #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => TrainCompositionBase::class, self::OPTION_MANAGEMENT_ROLE => false]);

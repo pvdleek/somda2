@@ -10,8 +10,12 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints\Email;
 
-class UserLostPassword extends AbstractType
+/**
+ * @psalm-extends AbstractType<array<string, mixed>>
+ */
+final class UserLostPassword extends AbstractType
 {
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder

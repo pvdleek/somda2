@@ -18,7 +18,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     hidden: false,
 )]
 
-class UpdateBannerStatisticsCommand extends Command
+final class UpdateBannerStatisticsCommand extends Command
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -29,6 +29,7 @@ class UpdateBannerStatisticsCommand extends Command
     /**
      * @throws \Exception
      */
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         /** @var Banner[] $banners */

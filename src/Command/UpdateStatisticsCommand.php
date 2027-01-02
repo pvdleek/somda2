@@ -17,11 +17,11 @@ use Symfony\Component\Console\Output\OutputInterface;
     hidden: false,
 )]
 
-class UpdateStatisticsCommand extends Command
+final class UpdateStatisticsCommand extends Command
 {
-    private const DATE_PERIOD_WEEK_AGO = 'weekAgo';
-    private const DATE_PERIOD_YESTERDAY = 'yesterday';
-    private const DATE_PERIOD_TODAY = 'today';
+    private const string DATE_PERIOD_WEEK_AGO = 'weekAgo';
+    private const string DATE_PERIOD_YESTERDAY = 'yesterday';
+    private const string DATE_PERIOD_TODAY = 'today';
 
     public function __construct(
         private readonly Connection $connection,
@@ -32,6 +32,7 @@ class UpdateStatisticsCommand extends Command
     /**
      * @throws \Exception
      */
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $today = new \DateTime();

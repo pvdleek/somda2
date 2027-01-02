@@ -5,7 +5,7 @@ namespace App\Helpers;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
-class DateHelper implements RuntimeExtensionInterface
+final class DateHelper implements RuntimeExtensionInterface
 {
     public function __construct(
         private readonly TranslatorInterface $translator,

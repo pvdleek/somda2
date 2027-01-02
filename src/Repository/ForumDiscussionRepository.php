@@ -13,6 +13,7 @@ use App\Generics\DateGenerics;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Exception as DBALException;
 use Doctrine\DBAL\Driver\Exception as DBALDriverException;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -227,42 +228,6 @@ class ForumDiscussionRepository extends ServiceEntityRepository
         }
     }
 
-    /**
-     * @return array<string, mixed>|null
-     * @throws \Exception|DBALDriverException
-     */
-    public function findLastDiscussion(): ?array
-    {
-        $max_query = '
-            SELECT p.discussionid AS disc_id, MAX(p.timestamp) AS max_date_time
-            FROM forum_post p
-            JOIN forum_discussion d ON d.discussionid = p.discussionid
-            WHERE p.timestamp > :minDate
-            GROUP BY disc_id';
-        $query = '
-            SELECT `d`.`discussionid` AS `id`, `d`.`title` AS `title`, `d`.`locked` AS `locked`,
-                `p_max`.`timestamp` AS `max_post_timestamp`
-            FROM forum_discussion d
-            JOIN forum_forum f ON f.forumid = d.forumid
-            JOIN forum_post p_max ON p_max.discussionid = d.discussionid
-            INNER JOIN ('.$max_query.') m ON m.disc_id = d.discussionid
-            WHERE p_max.timestamp = m.max_date_time AND f.type != :moderator_forum_type
-            GROUP BY id, title, max_post_timestamp
-            ORDER BY m.max_date_time DESC
-            LIMIT 1';
-
-        $connection = $this->getEntityManager()->getConnection();
-        $statement = $connection->prepare($query);
-        $statement->bindValue('minDate', \date(
-            DateGenerics::DATE_FORMAT_DATABASE,
-            \mktime(0, 0, 0, (int) \date('m'), (int) \date('d') - 1000, (int) \date('Y'))
-        ));
-        $statement->bindValue('moderator_forum_type', ForumForum::TYPE_MODERATORS_ONLY);
-        $last_discussion = $statement->executeQuery()->fetchAssociative();
-
-        return $last_discussion === false ? null : $last_discussion;
-    }
-
     public function getNumberOfPosts(ForumDiscussion $discussion): int
     {
         $query_builder = $this->getEntityManager()
@@ -270,7 +235,7 @@ class ForumDiscussionRepository extends ServiceEntityRepository
             ->select('COUNT(p.id)')
             ->from(ForumPost::class, 'p')
             ->andWhere('p.discussion = :'.ForumPostForm::FIELD_DISCUSSION)
-            ->setParameter(ForumPostForm::FIELD_DISCUSSION, $discussion)
+            ->setParameter(ForumPostForm::FIELD_DISCUSSION, $discussion->id, Types::INTEGER)
             ->setMaxResults(1);
         try {
             return (int) $query_builder->getQuery()->getSingleScalarResult();

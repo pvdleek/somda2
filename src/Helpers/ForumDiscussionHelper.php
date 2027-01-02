@@ -7,7 +7,6 @@ use App\Entity\ForumDiscussion;
 use App\Entity\ForumForum;
 use App\Entity\ForumPost;
 use App\Exception\WrongMethodError;
-use App\Form\ForumPost as ForumPostForm;
 use App\Generics\ForumGenerics;
 use App\Repository\ForumDiscussionRepository;
 use App\Repository\ForumPostRepository;
@@ -15,7 +14,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Service\ResetInterface;
 
-class ForumDiscussionHelper implements ResetInterface
+final class ForumDiscussionHelper implements ResetInterface
 {
     private ?ForumDiscussion $discussion = null;
 
@@ -41,6 +40,7 @@ class ForumDiscussionHelper implements ResetInterface
     /**
      * Services outlive a request in the RoadRunner workers, so the state has to be cleared between requests
      */
+    #[\Override]
     public function reset(): void
     {
         $this->discussion = null;
@@ -55,11 +55,38 @@ class ForumDiscussionHelper implements ResetInterface
     {
         $this->discussion = $discussion;
 
-        if (!$this->forum_authorization_helper->mayView($discussion->forum, $this->user_helper->getUser())) {
+        if (null === $discussion->forum
+            || !$this->forum_authorization_helper->mayView($discussion->forum, $this->user_helper->getUser())
+        ) {
             throw new AccessDeniedException('The user may not view this discussion');
         }
 
         return $this;
+    }
+
+    /**
+     * @throws WrongMethodError
+     */
+    private function getDiscussion(): ForumDiscussion
+    {
+        if (null === $this->discussion) {
+            throw new WrongMethodError('Execute the setDiscussion() method first');
+        }
+
+        return $this->discussion;
+    }
+
+    /**
+     * Read posts are not tracked for moderator-only and archived forums
+     * @throws WrongMethodError
+     */
+    private function isTrackingReadPosts(): bool
+    {
+        return !\in_array(
+            $this->getDiscussion()->forum?->type,
+            [ForumForum::TYPE_MODERATORS_ONLY, ForumForum::TYPE_ARCHIVE],
+            true
+        );
     }
 
     /**
@@ -68,46 +95,26 @@ class ForumDiscussionHelper implements ResetInterface
      */
     public function getPosts(bool $new_to_old, ?int $requested_page_number = null, ?int $requested_post_id = null): array
     {
+        $discussion = $this->getDiscussion();
+
         $this->setNumberOfPostsAndPages();
         $this->setNumberOfReadPosts();
         $this->setForumJump($requested_page_number, $requested_post_id);
         $this->setPageNumber($new_to_old, $requested_page_number, $requested_post_id);
 
-        $this->discussion->viewed = (int) $this->discussion->viewed + 1;
+        ++$discussion->viewed;
         $this->doctrine->getManager()->flush();
 
-        /** @var ForumPost[] $posts */
         $posts = $this->forum_post_repository->findByDiscussionWithRelations(
-            $this->discussion,
+            $discussion,
             $new_to_old ? 'DESC' : 'ASC',
             ForumGenerics::MAX_POSTS_PER_PAGE,
-            ($this->page_number - 1) * ForumGenerics::MAX_POSTS_PER_PAGE
+            ($this->getPageNumber() - 1) * ForumGenerics::MAX_POSTS_PER_PAGE
         );
 
         if ($this->user_helper->userIsLoggedIn()) {
-            $this->forum_discussion_repository->markPostsAsRead($this->user_helper->getUser(), $this->discussion, $posts);
+            $this->forum_discussion_repository->markPostsAsRead($this->user_helper->getAuthenticatedUser(), $discussion, $posts);
         }
-
-        return $posts;
-    }
-
-    /**
-     * @return ForumPost[]
-     * @throws \Exception
-     */
-    public function getNonPaginatedPosts(bool $new_to_old): array
-    {
-        $this->setNumberOfPostsAndPages();
-        $this->setNumberOfReadPosts();
-
-        $this->discussion->viewed = (int) $this->discussion->viewed + 1;
-        $this->doctrine->getManager()->flush();
-
-        /** @var ForumPost[] $posts */
-        $posts = $this->forum_post_repository->findBy(
-            [ForumPostForm::FIELD_DISCUSSION => $this->discussion],
-            [ForumPostForm::FIELD_TIMESTAMP => $new_to_old ? 'DESC' : 'ASC']
-        );
 
         return $posts;
     }
@@ -164,14 +171,18 @@ class ForumDiscussionHelper implements ResetInterface
         return $this->number_of_read_posts;
     }
 
+    /**
+     * @throws WrongMethodError
+     */
     private function setNumberOfPostsAndPages(): void
     {
-        $this->number_of_posts = $this->forum_discussion_repository->getNumberOfPosts($this->discussion);
+        $this->number_of_posts = $this->forum_discussion_repository->getNumberOfPosts($this->getDiscussion());
         $this->number_of_pages = (int) \floor(($this->number_of_posts - 1) / ForumGenerics::MAX_POSTS_PER_PAGE) + 1;
     }
 
     /**
      * This function should always be called before setPageNumber for that function modifies the page_number
+     * @throws WrongMethodError
      */
     private function setForumJump(?int $requested_page_number = null, ?int $requested_post_id = null): void
     {
@@ -180,8 +191,7 @@ class ForumDiscussionHelper implements ResetInterface
             return;
         }
         if (null === $requested_page_number
-            && $this->discussion->forum->type !== ForumForum::TYPE_MODERATORS_ONLY
-            && $this->discussion->forum->type !== ForumForum::TYPE_ARCHIVE
+            && $this->isTrackingReadPosts()
             && $this->user_helper->userIsLoggedIn()
         ) {
             $this->forum_jump = 'new_post';
@@ -201,15 +211,12 @@ class ForumDiscussionHelper implements ResetInterface
 
         if (null !== $post_id) {
             // A specific post was requested, so we go to this post
-            $post_number = $this->forum_discussion_repository->getPostNumberInDiscussion($this->discussion, $post_id);
+            $post_number = $this->forum_discussion_repository->getPostNumberInDiscussion($this->getDiscussion(), $post_id);
             $this->page_number = (int) \floor($post_number / ForumGenerics::MAX_POSTS_PER_PAGE) + 1;
             return;
         }
 
-        if ($this->discussion->forum->type !== ForumForum::TYPE_MODERATORS_ONLY
-            && $this->discussion->forum->type !== ForumForum::TYPE_ARCHIVE
-            && $this->user_helper->userIsLoggedIn()
-        ) {
+        if ($this->isTrackingReadPosts() && $this->user_helper->userIsLoggedIn()) {
             // Neither a specific page or post were requested but the user is logged in,
             // so we will go to the first unread post in the discussion
             if ($this->number_of_read_posts === $this->number_of_posts) {
@@ -219,7 +226,7 @@ class ForumDiscussionHelper implements ResetInterface
 
             $this->page_number = (int) \floor($this->getNumberOfReadPosts() / ForumGenerics::MAX_POSTS_PER_PAGE) + 1;
             if ($new_to_old) {
-                $this->page_number = \max($this->number_of_pages - $this->page_number, 1);
+                $this->page_number = \max($this->getNumberOfPages() - $this->page_number, 1);
             }
             return;
         }
@@ -227,14 +234,20 @@ class ForumDiscussionHelper implements ResetInterface
         $this->page_number = $new_to_old ? $this->number_of_pages : 1;
     }
 
+    /**
+     * @throws WrongMethodError
+     */
     private function setNumberOfReadPosts(): void
     {
         if ($this->user_helper->userIsLoggedIn()) {
-            if ($this->discussion->forum->type === ForumForum::TYPE_MODERATORS_ONLY || $this->discussion->forum->type === ForumForum::TYPE_ARCHIVE) {
+            if (!$this->isTrackingReadPosts()) {
                 $this->number_of_read_posts = 9999999;
                 return;
             }
-            $this->number_of_read_posts = $this->forum_discussion_repository->getNumberOfReadPosts($this->discussion, $this->user_helper->getUser());
+            $this->number_of_read_posts = $this->forum_discussion_repository->getNumberOfReadPosts(
+                $this->getDiscussion(),
+                $this->user_helper->getAuthenticatedUser()
+            );
             return;
         }
 

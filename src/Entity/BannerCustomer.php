@@ -9,7 +9,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class BannerCustomer
+final class BannerCustomer
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

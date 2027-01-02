@@ -17,15 +17,15 @@ use App\Repository\StatisticRepository;
 use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\Response;
 
-class HomeController
+final class HomeController
 {
-    public const KEY_DASHBOARD = 'dashboard';
-    public const KEY_DASHBOARD_MINIMIZED = 'dashboard-min';
-    public const KEY_FORUM = 'forum';
-    public const KEY_SPOTS = 'spots';
-    public const KEY_SPOTS_MINIMIZED = 'spots-min';
-    public const KEY_FORUM_SPOTS = 'forumSpots';
-    public const KEY_PASSING_ROUTES = 'passing-routes';
+    public const string KEY_DASHBOARD = 'dashboard';
+    public const string KEY_DASHBOARD_MINIMIZED = 'dashboard-min';
+    public const string KEY_FORUM = 'forum';
+    public const string KEY_SPOTS = 'spots';
+    public const string KEY_SPOTS_MINIMIZED = 'spots-min';
+    public const string KEY_FORUM_SPOTS = 'forumSpots';
+    public const string KEY_PASSING_ROUTES = 'passing-routes';
 
     public function __construct(
         private readonly UserHelper $user_helper,
@@ -71,7 +71,7 @@ class HomeController
      */
     private function loadDataForDashboard(array $layout, array &$layout_data): void
     {
-        if (\in_array(self::KEY_DASHBOARD, $layout) || \in_array(self::KEY_DASHBOARD_MINIMIZED, $layout)) {
+        if (\in_array(self::KEY_DASHBOARD, $layout, true) || \in_array(self::KEY_DASHBOARD_MINIMIZED, $layout, true)) {
             $layout_data[self::KEY_DASHBOARD]['activeUsers'] = $this->user_repository->countActive();
             $layout_data[self::KEY_DASHBOARD]['pageViews'] = $this->statistic_repository->countPageViews();
             $layout_data[self::KEY_DASHBOARD]['spots'] = $this->statistic_repository->countSpots();
@@ -86,7 +86,7 @@ class HomeController
      */
     private function loadDataForSpecialRoutes(array $layout, array &$layout_data): void
     {
-        if (\in_array('drgl', $layout) || \in_array('drgl-min', $layout)) {
+        if (\in_array('drgl', $layout, true) || \in_array('drgl-min', $layout, true)) {
             $layout_data['specialRoutes'] = $this->special_route_repository->findForDashboard();
         }
     }
@@ -100,7 +100,7 @@ class HomeController
     {
         $limit = (int) $this->user_helper->getPreferenceByKey(UserPreference::KEY_HOME_MAX_FORUM_POSTS)->value;
 
-        if (\in_array(self::KEY_FORUM, $layout) || \in_array('forum-min', $layout)) {
+        if (\in_array(self::KEY_FORUM, $layout, true) || \in_array('forum-min', $layout, true)) {
             $layout_data[self::KEY_FORUM] = $this->forum_discussion_repository->findForDashboard($limit, $this->user_helper->getUser());
         }
     }
@@ -114,10 +114,10 @@ class HomeController
     {
         $limit = (int) $this->user_helper->getPreferenceByKey(UserPreference::KEY_HOME_MAX_NEWS)->value;
 
-        if (\in_array('news', $layout) || \in_array('news-min', $layout)) {
+        if (\in_array('news', $layout, true) || \in_array('news-min', $layout, true)) {
             $layout_data['news'] = $this->news_repository->findForDashboard($limit, $this->user_helper->getUser());
         }
-        if (\in_array('spoornieuws', $layout) || \in_array('spoornieuws-min', $layout)) {
+        if (\in_array('spoornieuws', $layout, true) || \in_array('spoornieuws-min', $layout, true)) {
             $limit = (int) $this->user_helper->getPreferenceByKey(UserPreference::KEY_HOME_MAX_NEWS)->value;
             $layout_data['railNews'] = $this->rail_news_repository->findBy(
                 ['active' => true, 'approved' => true],
@@ -134,7 +134,7 @@ class HomeController
      */
     private function loadDataForSpots(array $layout, array &$layout_data): void
     {
-        if (\in_array(self::KEY_SPOTS, $layout) || \in_array(self::KEY_SPOTS_MINIMIZED, $layout)) {
+        if (\in_array(self::KEY_SPOTS, $layout, true) || \in_array(self::KEY_SPOTS_MINIMIZED, $layout, true)) {
             $limit = (int) $this->user_helper->getPreferenceByKey(UserPreference::KEY_HOME_MAX_SPOTS)->value;
             $layout_data[self::KEY_SPOTS] =
                 $this->spot_repository->findBy([], ['spot_date' => 'DESC'], $limit);
@@ -148,7 +148,7 @@ class HomeController
      */
     private function loadDataForPassingRoutes(array $layout, array &$layout_data): void
     {
-        if (\in_array('doorkomst', $layout) || \in_array('doorkomst-min', $layout)) {
+        if (\in_array('doorkomst', $layout, true) || \in_array('doorkomst-min', $layout, true)) {
             $layout_data[self::KEY_PASSING_ROUTES]['location'] = $this->user_helper
                 ->getPreferenceByKey(UserPreference::KEY_DEFAULT_SPOT_LOCATION)->value;
             $layout_data[self::KEY_PASSING_ROUTES]['start_time'] = new \DateTime('-5 minutes');

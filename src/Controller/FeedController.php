@@ -17,13 +17,13 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-class FeedController
+final class FeedController
 {
     use DateTrait;
 
-    private const DEFAULT_LIMIT = 10;
-    private const DEFAULT_BACKGROUND_COLOR = 'FFFFFF';
-    private const DEFAULT_FOREGROUND_COLOR = '000000';
+    private const int DEFAULT_LIMIT = 10;
+    private const string DEFAULT_BACKGROUND_COLOR = 'FFFFFF';
+    private const string DEFAULT_FOREGROUND_COLOR = '000000';
 
     private int $foreground_color = 0;
 
@@ -52,6 +52,9 @@ class FeedController
 
         $limit = (int) $request->query->get('limit', self::DEFAULT_LIMIT);
         $image = \imagecreate(750, 15 * ($limit + 1));
+        if (false === $image) {
+            throw new \RuntimeException('Could not create the image');
+        }
         $background_color = $this->getColorAllocation(
             $image,
             $request->query->get('bg-color', self::DEFAULT_BACKGROUND_COLOR)
@@ -62,7 +65,6 @@ class FeedController
             $request->query->get('fg-color', self::DEFAULT_FOREGROUND_COLOR)
         );
 
-        /** @var Location|null $location */
         $location = $this->doctrine->getRepository(Location::class)->findOneBy(['name' => $location_name]);
         if (null === $location) {
             $this->doText($image, 'Het opgegeven station '.$location_name.' is niet bekend in Somda');
@@ -104,7 +106,7 @@ class FeedController
 
     private function getColorAllocation(\GdImage $id, string $color): int
     {
-        if ($color[0] == '#') {
+        if ($color[0] === '#') {
             $color = \substr($color, 1);
         }
 
@@ -117,10 +119,10 @@ class FeedController
             $green = $color[1].$color[1];
             $blue = $color[2].$color[2];
         } else {
-            return imagecolorallocate($id, 255, 255, 255);
+            return (int) \imagecolorallocate($id, 255, 255, 255);
         }
 
-        return imagecolorallocate($id, \hexdec($red), \hexdec($green), \hexdec($blue));
+        return (int) \imagecolorallocate($id, \hexdec($red), \hexdec($green), \hexdec($blue));
     }
 
     /**
@@ -128,7 +130,7 @@ class FeedController
      */
     private function getPassingRoutes(Location $location, ?int $day_number, ?string $start_time): array
     {
-        $train_table_year_id = $this->train_table_year_repository->findTrainTableYearByDate(new \DateTime())->id;
+        $train_table_year_id = $this->train_table_year_repository->findTrainTableYearByDate(new \DateTime())?->id;
         $this->train_table_helper->setTrainTableYear($train_table_year_id);
         $this->train_table_helper->setLocation($location->name);
 

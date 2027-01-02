@@ -11,7 +11,7 @@ use App\Helpers\UserHelper;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\Response;
 
-class PoiController
+final class PoiController
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,

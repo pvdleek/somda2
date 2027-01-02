@@ -14,7 +14,7 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * @extends ServiceEntityRepository<Statistic>
  */
-class StatisticRepository extends ServiceEntityRepository
+final class StatisticRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -97,7 +97,7 @@ class StatisticRepository extends ServiceEntityRepository
             ->orderBy('s.timestamp', 'ASC')
             ->setMaxResults(1);
         try {
-            return new \DateTime($query_builder->getQuery()->getSingleScalarResult());
+            return new \DateTime((string) $query_builder->getQuery()->getSingleScalarResult());
         } catch (NonUniqueResultException | NoResultException) {
             return new \DateTime();
         }
@@ -118,7 +118,7 @@ class StatisticRepository extends ServiceEntityRepository
         $statistic_busiest->number = (int) $result['number'];
     }
 
-    private function getBusiestFieldName(int $type): string
+    private function getBusiestFieldName(?int $type): string
     {
         if ($type === StatisticBusiest::TYPE_PAGE_VIEWS) {
             return 'visitors_total';

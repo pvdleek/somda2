@@ -11,7 +11,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Twig\Extension\RuntimeExtensionInterface;
 
-class RoutesDisplayHelper implements RuntimeExtensionInterface
+final class RoutesDisplayHelper implements RuntimeExtensionInterface
 {
     use SortTrait;
 

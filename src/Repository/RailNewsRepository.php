@@ -12,7 +12,7 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * @extends ServiceEntityRepository<RailNews>
  */
-class RailNewsRepository extends ServiceEntityRepository
+final class RailNewsRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {

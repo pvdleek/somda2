@@ -12,4 +12,69 @@
             <directory name="vendor" />
         </ignoreFiles>
     </projectFiles>
+    <issueHandlers>
+        <!-- PHPUnit cannot mock final classes: these classes are mocked in tests/ -->
+        <ClassMustBeFinal>
+            <errorLevel type="suppress">
+                <referencedClass name="App\Entity\ForumDiscussion" />
+                <referencedClass name="App\Entity\ForumForum" />
+                <referencedClass name="App\Entity\Location" />
+                <referencedClass name="App\Entity\Position" />
+                <referencedClass name="App\Entity\Route" />
+                <referencedClass name="App\Entity\RouteList" />
+                <referencedClass name="App\Entity\RouteOperationDays" />
+                <referencedClass name="App\Entity\Spot" />
+                <referencedClass name="App\Entity\Train" />
+                <referencedClass name="App\Entity\TrainNamePattern" />
+                <referencedClass name="App\Entity\TrainTableYear" />
+                <referencedClass name="App\Entity\User" />
+                <referencedClass name="App\Helpers\AuthorizationHelper" />
+                <referencedClass name="App\Helpers\FlashHelper" />
+                <referencedClass name="App\Helpers\RedirectHelper" />
+                <referencedClass name="App\Helpers\UserHelper" />
+                <referencedClass name="App\Repository\BlockRepository" />
+                <referencedClass name="App\Repository\ForumDiscussionRepository" />
+                <referencedClass name="App\Repository\ForumPostAlertRepository" />
+                <referencedClass name="App\Repository\LocationRepository" />
+                <referencedClass name="App\Repository\RouteListRepository" />
+                <referencedClass name="App\Repository\TrainTableRepository" />
+                <referencedClass name="App\Repository\TrainTableYearRepository" />
+            </errorLevel>
+        </ClassMustBeFinal>
+        <!-- Loaded by the Symfony container or kernel, or only used by Doctrine -->
+        <UnusedClass>
+            <errorLevel type="suppress">
+                <directory name="src/Command" />
+                <directory name="src/Entity" />
+                <directory name="src/Listener" />
+                <directory name="src/Twig" />
+                <file name="src/Kernel.php" />
+            </errorLevel>
+        </UnusedClass>
+        <!-- Used by Twig templates, Symfony forms or Doctrine, or instantiated through autowiring -->
+        <PossiblyUnusedMethod>
+            <errorLevel type="suppress">
+                <directory name="src/Entity" />
+                <directory name="src/Model" />
+                <referencedMethod name="/^App\\(Form|Helpers|Repository)\\\w+::__construct$/" />
+            </errorLevel>
+        </PossiblyUnusedMethod>
+        <UnusedMethod>
+            <errorLevel type="suppress">
+                <directory name="src/Entity" />
+            </errorLevel>
+        </UnusedMethod>
+        <!-- Mapped by Doctrine and read by Twig templates -->
+        <PossiblyUnusedProperty>
+            <errorLevel type="suppress">
+                <directory name="src/Entity" />
+                <directory name="src/Model" />
+            </errorLevel>
+        </PossiblyUnusedProperty>
+        <UnusedProperty>
+            <errorLevel type="suppress">
+                <directory name="src/Entity" />
+            </errorLevel>
+        </UnusedProperty>
+    </issueHandlers>
 </psalm>

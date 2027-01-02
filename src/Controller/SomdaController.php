@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class SomdaController
+final class SomdaController
 {
     public function __construct(
         private readonly EmailHelper $email_helper,

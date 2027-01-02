@@ -12,18 +12,22 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-class ForumPost extends AbstractType
+/**
+ * @psalm-extends AbstractType<array<string, mixed>>
+ */
+final class ForumPost extends AbstractType
 {
-    private const QUOTE_HTML = '<blockquote><strong>Quote</strong><br />%s (%s):<hr />%s<hr /></blockquote><br />';
+    private const string QUOTE_HTML = '<blockquote><strong>Quote</strong><br />%s (%s):<hr />%s<hr /></blockquote><br />';
 
-    public const FIELD_EDIT_AS_MODERATOR = 'editAsModerator';
-    public const FIELD_TITLE = 'title';
-    public const FIELD_DISCUSSION = 'discussion';
-    public const FIELD_TIMESTAMP = 'timestamp';
+    public const string FIELD_EDIT_AS_MODERATOR = 'editAsModerator';
+    public const string FIELD_TITLE = 'title';
+    public const string FIELD_DISCUSSION = 'discussion';
+    public const string FIELD_TIMESTAMP = 'timestamp';
 
-    public const OPTION_QUOTED_POST = 'quotedPost';
-    public const OPTION_EDITED_POST = 'editedPost';
+    public const string OPTION_QUOTED_POST = 'quotedPost';
+    public const string OPTION_EDITED_POST = 'editedPost';
 
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $data = '';
@@ -57,6 +61,7 @@ class ForumPost extends AbstractType
         }
     }
 
+    #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([self::OPTION_QUOTED_POST => null, self::OPTION_EDITED_POST => null]);

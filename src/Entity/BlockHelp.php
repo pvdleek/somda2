@@ -7,7 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class BlockHelp
+final class BlockHelp
 {
     #[ORM\OneToOne(targetEntity: Block::class, inversedBy: 'block_help')]
     #[ORM\JoinColumn(name: 'blokid', referencedColumnName: 'blokid')]

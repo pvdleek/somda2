@@ -6,12 +6,13 @@ namespace App\Repository;
 
 use App\Entity\SpecialRoute;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<SpecialRoute>
  */
-class SpecialRouteRepository extends ServiceEntityRepository
+final class SpecialRouteRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -32,26 +33,8 @@ class SpecialRouteRepository extends ServiceEntityRepository
             ->from(SpecialRoute::class, 's')
             ->andWhere('s.public = TRUE')
             ->andWhere('(s.start_date >= :today AND s.end_date IS NULL) OR s.end_date >= :today')
-            ->setParameter('today', $today)
+            ->setParameter('today', \DateTimeImmutable::createFromMutable($today), Types::DATETIME_IMMUTABLE)
             ->addOrderBy('s.start_date', 'ASC');
-        return $query_builder->getQuery()->getResult();
-    }
-
-    /**
-     * @return SpecialRoute[]
-     * @throws \Exception
-     */
-    public function findForFeed(int $limit): array
-    {
-        $query_builder = $this->getEntityManager()
-            ->createQueryBuilder()
-            ->select('s')
-            ->from(SpecialRoute::class, 's')
-            ->andWhere('s.public = TRUE')
-            ->andWhere('(s.start_date >= :today AND s.end_date IS NULL) OR s.end_date >= :today')
-            ->setParameter('today', new \DateTime())
-            ->addOrderBy('s.start_date', 'ASC')
-            ->setMaxResults($limit);
         return $query_builder->getQuery()->getResult();
     }
 }

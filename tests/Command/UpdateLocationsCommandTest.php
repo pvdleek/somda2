@@ -20,7 +20,7 @@ class UpdateLocationsCommandTest extends TestCase
     protected function setUp(): void
     {
         $this->doctrine = $this->createMock(ManagerRegistry::class);
-        $this->command = new UpdateLocationsCommand($this->doctrine);
+        $this->command = new UpdateLocationsCommand($this->doctrine, 'test-key');
     }
 
     public function testCommandName(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\ForumDiscussion;
 use App\Entity\ForumForum;
 use App\Entity\ForumPost;
 use App\Entity\ForumPostAlert;
@@ -20,9 +21,10 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-class ForumPostAlertController
+final class ForumPostAlertController
 {
     public function __construct(
         private readonly SluggerInterface $slugger,
@@ -55,6 +57,7 @@ class ForumPostAlertController
 
         /** @var ForumPost $post */
         $post = $this->form_helper->getDoctrine()->getRepository(ForumPost::class)->find($id);
+        $discussion = $this->getDiscussion($post);
         $form = $this->form_helper->getFactory()->create(ForumPostAlertForm::class);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
@@ -67,7 +70,7 @@ class ForumPostAlertController
             $post->addAlert($forum_post_alert);
 
             // Send this alert to the forum-moderators
-            foreach ($post->discussion->forum->getModerators() as $moderator) {
+            foreach ($discussion->forum?->getModerators() ?? [] as $moderator) {
                 if ($moderator !== $this->user_helper->getModeratorUser()) {
                     $this->email_helper->sendEmail(
                         $moderator,
@@ -83,14 +86,14 @@ class ForumPostAlertController
             }
 
             return $this->form_helper->finishFormHandling('', 'forum_discussion_post', [
-                'id' => $post->discussion->id,
+                'id' => $discussion->id,
                 'post_id' => $post->id,
-                'name' => $this->slugger->slug($post->discussion->title)
+                'name' => $this->slugger->slug($discussion->title)
             ]);
         }
 
         return $this->template_helper->render('forum/alert.html.twig', [
-            TemplateHelper::PARAMETER_PAGE_TITLE => 'Forum - '.$post->discussion->title,
+            TemplateHelper::PARAMETER_PAGE_TITLE => 'Forum - '.$discussion->title,
             TemplateHelper::PARAMETER_FORM => $form->createView(),
             'post' => $post,
         ]);
@@ -108,13 +111,14 @@ class ForumPostAlertController
         /** @var ForumPost $post */
         $post = $this->form_helper->getDoctrine()->getRepository(ForumPost::class)->find($id);
 
+        $discussion = $this->getDiscussion($post);
         $form = $this->form_helper->getFactory()->create(ForumPostAlertNoteForm::class);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $forum_post_alert_note = $this->getNewAlertNote($post, $form);
 
             // Send this alert-note to the forum-moderators
-            foreach ($post->discussion->forum->getModerators() as $moderator) {
+            foreach ($discussion->forum?->getModerators() ?? [] as $moderator) {
                 if ($moderator !== $this->user_helper->getModeratorUser()) {
                     $this->email_helper->sendEmail(
                         $moderator,
@@ -134,12 +138,20 @@ class ForumPostAlertController
         }
 
         return $this->template_helper->render('forum/postAlerts.html.twig', [
-            TemplateHelper::PARAMETER_PAGE_TITLE => 'Forum - '.$post->discussion->title,
+            TemplateHelper::PARAMETER_PAGE_TITLE => 'Forum - '.$discussion->title,
             TemplateHelper::PARAMETER_FORM => $form->createView(),
             'post' => $post,
         ]);
     }
 
+    private function getDiscussion(ForumPost $post): ForumDiscussion
+    {
+        return $post->discussion ?? throw new AccessDeniedException('The post does not belong to a discussion');
+    }
+
+    /**
+     * @param FormInterface<*> $form
+     */
     private function getNewAlertNote(ForumPost $post, FormInterface $form): ForumPostAlertNote
     {
         $forum_post_alert_note = new ForumPostAlertNote();
@@ -158,8 +170,8 @@ class ForumPostAlertController
     private function sendNoteToReporters(ForumPost $post, ForumPostAlertNote $forum_post_alert_note): void
     {
         foreach ($post->getAlerts() as $alert) {
-            if (!$alert->closed) {
-                $template = $post->discussion->forum->type === ForumForum::TYPE_MODERATORS_ONLY ?
+            if (!$alert->closed && null !== $alert->sender) {
+                $template = $post->discussion?->forum?->type === ForumForum::TYPE_MODERATORS_ONLY ?
                     'forum-alert-follow-up-deleted' : 'forum-alert-follow-up';
                 $this->email_helper->sendEmail(
                     $alert->sender,

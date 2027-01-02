@@ -7,7 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class ForumPostFavorite
+final class ForumPostFavorite
 {
     #[ORM\Id]
     #[ORM\ManyToOne(targetEntity: ForumPost::class, inversedBy: 'favorites')]

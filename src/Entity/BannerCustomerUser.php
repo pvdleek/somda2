@@ -7,7 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class BannerCustomerUser
+final class BannerCustomerUser
 {
     #[ORM\Column(nullable: false, options: ['default' => false])]
     public bool $allowed_new = false;

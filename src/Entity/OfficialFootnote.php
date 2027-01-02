@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 #[ORM\Index(name: 'idx_ofo__footnote_id', columns: ['ofo_footnote_id'])]
 #[ORM\UniqueConstraint(name: 'unq_ofo__footnote_id_date', columns: ['ofo_footnote_id', 'ofo_date'])]
-class OfficialFootnote
+final class OfficialFootnote
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

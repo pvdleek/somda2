@@ -4,6 +4,6 @@ declare(strict_types=1);
 
 namespace App\Exception;
 
-class UnknownUserPreferenceType extends \Exception
+final class UnknownUserPreferenceType extends \Exception
 {
 }

@@ -15,6 +15,7 @@ doctrine:
     dql:
       datetime_functions:
         date: DoctrineExtensions\Query\Mysql\Date
+        day: DoctrineExtensions\Query\Mysql\Day
         dayofweek: DoctrineExtensions\Query\Mysql\DayOfWeek
         month: DoctrineExtensions\Query\Mysql\Month
         year: DoctrineExtensions\Query\Mysql\Year

@@ -11,7 +11,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity]
 #[ORM\UniqueConstraint(name: 'unq_somda_karakteristiek__naam', columns: ['naam'])]
 #[UniqueEntity(fields: ['name'], message: 'Er bestaat al een karakteristiek met deze naam')]
-class Characteristic
+final class Characteristic
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

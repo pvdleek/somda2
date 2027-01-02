@@ -17,7 +17,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 
-class ForumForumController
+final class ForumForumController
 {
     use SortTrait;
 
@@ -37,7 +37,9 @@ class ForumForumController
         $categories = $this->forum_overview_helper->getCategoryArray();
 
         foreach ($categories as $id => $category) {
-            $categories[$id]['forums'] = $this->sortByFieldFilter($category['forums'], 'order');
+            /** @var array<int, array<string, mixed>> $forums */
+            $forums = $category['forums'];
+            $categories[$id]['forums'] = $this->sortByFieldFilter($forums, 'order');
         }
         $categories = $this->sortByFieldFilter($categories, 'order');
 
@@ -49,7 +51,6 @@ class ForumForumController
 
     public function forumAction(int $id): Response|RedirectResponse
     {
-        /** @var ForumForum|null $forum */
         $forum = $this->doctrine->getRepository(ForumForum::class)->find($id);
         if (null === $forum) {
             return $this->redirect_helper->redirectToRoute(RouteGenerics::ROUTE_FORUM);

@@ -9,11 +9,11 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
 
-class UserInfo
+final class UserInfo
 {
-    public const GENDER_UNKNOWN = 0;
-    public const GENDER_MALE = 1;
-    public const GENDER_FEMALE = 2;
+    public const int GENDER_UNKNOWN = 0;
+    public const int GENDER_MALE = 1;
+    public const int GENDER_FEMALE = 2;
 
     #[ORM\Id]
     #[ORM\OneToOne(targetEntity: User::class, inversedBy: 'info')]

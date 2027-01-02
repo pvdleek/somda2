@@ -103,8 +103,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->news_reads = new ArrayCollection();
     }
 
+    #[\Override]
     public function getUserIdentifier(): string
     {
+        if ('' === $this->username) {
+            throw new \LogicException('The user has no username');
+        }
+
         return $this->username;
     }
 
@@ -113,6 +118,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->username;
     }
 
+    #[\Override]
     public function getPassword(): string
     {
         return $this->password;
@@ -123,6 +129,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return null;
     }
 
+    #[\Override]
     public function getRoles(): array
     {
         $role_array = $this->roles;
@@ -135,7 +142,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function hasRole(string $role): bool
     {
-        return \in_array($role, $this->getRoles());
+        return \in_array($role, $this->getRoles(), true);
     }
 
     public function addRole(string $role): User

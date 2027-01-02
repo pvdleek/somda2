@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
-class TrainController
+final class TrainController
 {
     public function __construct(
         private readonly FormHelper $form_helper,
@@ -62,7 +62,7 @@ class TrainController
     {
         $this->user_helper->denyAccessUnlessGranted(RoleGenerics::ROLE_USER);
 
-        $is_administrator = $this->user_helper->getUser()->hasRole('ROLE_ADMIN_TRAIN_COMPOSITIONS');
+        $is_administrator = $this->user_helper->getAuthenticatedUser()->hasRole('ROLE_ADMIN_TRAIN_COMPOSITIONS');
 
         if (0 === $id && null !== $type_id && $is_administrator) {
             $train_compositionType = $this->form_helper
@@ -78,7 +78,6 @@ class TrainController
 
             $this->form_helper->getDoctrine()->getManager()->persist($train_composition);
         } else {
-            /** @var TrainComposition|null $train_composition */
             $train_composition = $this->form_helper->getDoctrine()->getRepository(TrainComposition::class)->find($id);
             if (null === $train_composition) {
                 throw new AccessDeniedException('This trainComposition does not exist');
@@ -107,7 +106,7 @@ class TrainController
             return $this->form_helper->finishFormHandling(
                 'Materieelsamenstelling bijgewerkt',
                 RouteGenerics::TRAIN_COMPOSITIONS_TYPE,
-                ['type_id' => $train_composition->getType()->id]
+                ['type_id' => $train_composition->getType()?->id]
             );
         }
 
@@ -141,7 +140,7 @@ class TrainController
             return $this->form_helper->finishFormHandling(
                 'Je voorstel is ingediend. Na goedkeuring door 1 van de beheerders wordt het overzicht aangepast',
                 RouteGenerics::TRAIN_COMPOSITIONS_TYPE,
-                ['type_id' => $train_composition->getType()->id]
+                ['type_id' => $train_composition->getType()?->id]
             );
         }
 
@@ -154,7 +153,6 @@ class TrainController
 
     public function checkAction(int $train_id, int $user_id, int $approved): JsonResponse
     {
-        /** @var TrainComposition|null $train_composition */
         $train_composition = $this->form_helper->getDoctrine()->getRepository(TrainComposition::class)->find($train_id);
         if (null === $train_composition) {
             throw new AccessDeniedException('This trainComposition does not exist');
@@ -164,7 +162,6 @@ class TrainController
             throw new AccessDeniedException('This user does not exist');
         }
 
-        /** @var TrainCompositionProposition|null $train_proposition */
         $train_proposition = $this->form_helper
             ->getDoctrine()
             ->getRepository(TrainCompositionProposition::class)

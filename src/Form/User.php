@@ -14,12 +14,16 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\Regex;
 
-class User extends AbstractType
+/**
+ * @psalm-extends AbstractType<UserEntity>
+ */
+final class User extends AbstractType
 {
-    public const FIELD_EMAIL = 'email';
-    public const FIELD_USERNAME = 'username';
-    public const FIELD_PLAIN_PASSWORD = 'plainPassword';
+    public const string FIELD_EMAIL = 'email';
+    public const string FIELD_USERNAME = 'username';
+    public const string FIELD_PLAIN_PASSWORD = 'plainPassword';
 
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -53,6 +57,7 @@ class User extends AbstractType
             ]);
     }
 
+    #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => UserEntity::class]);

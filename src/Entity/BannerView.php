@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
 #[ORM\Index(name: 'idx_somda_banner__bannerid', columns: ['bannerid'])]
-class BannerView
+final class BannerView
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

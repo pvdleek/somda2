@@ -11,7 +11,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
-class FormHelper
+final class FormHelper
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -68,6 +68,7 @@ class FormHelper
     }
 
     /**
+     * @psalm-suppress PossiblyUnusedReturnValue The added post is only used in the tests
      * @throws \Exception
      */
     public function addPost(ForumDiscussion $discussion, User $user, bool $signature_on, string $text): ForumPost

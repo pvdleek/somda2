@@ -13,7 +13,7 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * @extends ServiceEntityRepository<RouteOperationDays>
  */
-class RouteOperationDaysRepository extends ServiceEntityRepository
+final class RouteOperationDaysRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {

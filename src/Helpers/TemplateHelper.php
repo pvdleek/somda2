@@ -17,16 +17,16 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
 
-class TemplateHelper
+final class TemplateHelper
 {
-    public const PARAMETER_DAY_NUMBER = 'day_number';
-    public const PARAMETER_DISCUSSION = 'discussion';
-    public const PARAMETER_FORM = 'form';
-    public const PARAMETER_FORUM = 'forum';
-    public const PARAMETER_PAGE_TITLE = 'pageTitle';
-    public const PARAMETER_TRAIN_TABLE_INDICES = 'trainTableIndices';
-    public const PARAMETER_TRAIN_TABLE_INDEX = 'trainTableIndex';
-    public const PARAMETER_TRAIN_TABLE_INDEX_NUMBER = 'trainTableIndexNumber';
+    public const string PARAMETER_DAY_NUMBER = 'day_number';
+    public const string PARAMETER_DISCUSSION = 'discussion';
+    public const string PARAMETER_FORM = 'form';
+    public const string PARAMETER_FORUM = 'forum';
+    public const string PARAMETER_PAGE_TITLE = 'pageTitle';
+    public const string PARAMETER_TRAIN_TABLE_INDICES = 'trainTableIndices';
+    public const string PARAMETER_TRAIN_TABLE_INDEX = 'trainTableIndex';
+    public const string PARAMETER_TRAIN_TABLE_INDEX_NUMBER = 'trainTableIndexNumber';
 
     public function __construct(
         private readonly RequestStack $request_stack,
@@ -96,7 +96,7 @@ class TemplateHelper
             $banner_view = new BannerView();
             $banner_view->banner = $header_content;
             $banner_view->timestamp = new \DateTime();
-            $banner_view->ip_address = \ip2long($this->request_stack->getCurrentRequest()->getClientIp());
+            $banner_view->ip_address = (int) \ip2long($this->request_stack->getCurrentRequest()?->getClientIp() ?? '');
             $this->doctrine->getManager()->persist($banner_view);
             $this->doctrine->getManager()->flush();
         } else {
@@ -120,9 +120,8 @@ class TemplateHelper
 
     private function getBlockHelp(): ?BlockHelp
     {
-        /** @var Block|null $block */
         $block = $this->doctrine->getRepository(Block::class)->findOneBy(
-            ['route' => $this->request_stack->getCurrentRequest()->attributes->get('_route')]
+            ['route' => $this->request_stack->getCurrentRequest()?->attributes->get('_route')]
         );
         if (null !== $block && null !== $block->block_help) {
             return $block->block_help;

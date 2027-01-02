@@ -14,7 +14,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
-class NewsController
+final class NewsController
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -26,14 +26,14 @@ class NewsController
     public function indexAction(?int $id = null): Response
     {
         if (null !== $id) {
-            /** @var News|null $news */
             $news = $this->doctrine->getRepository(News::class)->find($id);
             if (null === $news) {
                 throw new AccessDeniedException('This news-item does not exist');
             }
 
-            if ($this->user_helper->userIsLoggedIn() && !in_array($this->user_helper->getUser(), $news->getUserReads())) {
-                $news->addUserRead($this->user_helper->getUser());
+            $user = $this->user_helper->getUser();
+            if (null !== $user && $this->user_helper->userIsLoggedIn() && !\in_array($user, $news->getUserReads(), true)) {
+                $news->addUserRead($user);
             }
             $this->doctrine->getManager()->flush();
 

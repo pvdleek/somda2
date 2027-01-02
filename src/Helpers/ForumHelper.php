@@ -5,7 +5,7 @@ namespace App\Helpers;
 use App\Entity\ForumPost;
 use Twig\Extension\RuntimeExtensionInterface;
 
-class ForumHelper implements RuntimeExtensionInterface
+final class ForumHelper implements RuntimeExtensionInterface
 {
     public function __construct(
         private readonly StaticDataHelper $static_data_helper,
@@ -18,6 +18,10 @@ class ForumHelper implements RuntimeExtensionInterface
      */
     public function getDisplayForumPost(ForumPost $post): string
     {
+        if (null === $post->text) {
+            return '';
+        }
+
         if ($post->text->new_style) {
             $text = \strip_tags(
                 \str_replace(['&nbsp;', "\r\n", '<p>&nbsp;</p>'], ' ', $post->text->text),
@@ -30,11 +34,11 @@ class ForumHelper implements RuntimeExtensionInterface
         $text = \nl2br($this->replaceStaticData($text));
 
         if (null !== $post->edit_timestamp) {
-            $text .= '<br /><br /><i><span class="edit_text">Laatst bewerkt door '.$post->editor->username .
+            $text .= '<br /><br /><i><span class="edit_text">Laatst bewerkt door '.($post->editor->username ?? '') .
                 ' op '.$post->edit_timestamp->format('d-m-Y H:i').
-                (\strlen($post->edit_reason ?? '') > 0 ? ', reden: '.$post->edit_reason : '').'</span></i>';
+                (\strlen($post->edit_reason ?? '') > 0 ? ', reden: '.($post->edit_reason ?? '') : '').'</span></i>';
         }
-        $signature = $this->user_helper->getSignatureForUser($post->author);
+        $signature = null === $post->author ? '' : $this->user_helper->getSignatureForUser($post->author);
         if ($post->signature_on && \strlen($signature) > 0) {
             $text .= '<br /><br /><hr style="margin-left:0; width:15%;" />'.$signature;
         }
@@ -54,11 +58,11 @@ class ForumHelper implements RuntimeExtensionInterface
         $number_of_quote = 0;
         $number_of_unquote = 0;
         while (\stripos($text, '%quote%') !== false) {
-            $text = \preg_replace('[%quote%]', '<blockquote><strong>Quote'.'</strong><hr />', $text, 1);
+            $text = (string) \preg_replace('[%quote%]', '<blockquote><strong>Quote'.'</strong><hr />', $text, 1);
             ++$number_of_quote;
         }
         while (\stripos($text, '%unquote%') !== false) {
-            $text = \preg_replace('[%unquote%]', '<hr /></blockquote> ', $text, 1);
+            $text = (string) \preg_replace('[%unquote%]', '<hr /></blockquote> ', $text, 1);
             ++$number_of_unquote;
         }
 
@@ -81,16 +85,16 @@ class ForumHelper implements RuntimeExtensionInterface
         $pattern = '/!"((((http|https|ftp|ftps)\:\/\/))' .
             '(([a-zA-Z0-9\-\.]+\.[a-zA-Z]{2,63})|([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}))(\/[^) \n\r]*)?)/';
         $replacement = '<a href="\1" rel="ugc" target="_blank">\5</a>';
-        $text = \preg_replace($pattern, $replacement, $text);
+        $text = \preg_replace($pattern, $replacement, $text) ?? $text;
 
         $pattern = '/">((((http|https|ftp|ftps)\:\/\/))' .
             '(([a-zA-Z0-9\-\.]+\.[a-zA-Z]{2,63})|([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}))(\/[^<^) \n\r]*)?)/';
         $replacement = '">$5</a>';
-        $text = \preg_replace($pattern, $replacement, $text);
+        $text = \preg_replace($pattern, $replacement, $text) ?? $text;
 
         if (isset($_SERVER['HTTP_HOST'])) {
             $server = $_SERVER['HTTP_HOST'];
-            if (\substr($server, 0, 4) != 'http') {
+            if (\substr($server, 0, 4) !== 'http') {
                 $server = 'https://'.$server;
             }
             $replace = [
@@ -169,9 +173,12 @@ class ForumHelper implements RuntimeExtensionInterface
     private function replaceWordInTextNodes(string $text, string $word, string $replacement): string
     {
         $parts = \preg_split('/(<[^>]*>|<!--.*?-->)/s', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if (false === $parts) {
+            return $text;
+        }
         foreach ($parts as $i => &$part) {
             if ($i % 2 === 0) {
-                $part = \preg_replace('/\b'.\preg_quote($word, '/').'\b/', $replacement, $part);
+                $part = \preg_replace('/\b'.\preg_quote($word, '/').'\b/', $replacement, $part) ?? $part;
             }
         }
         unset($part);

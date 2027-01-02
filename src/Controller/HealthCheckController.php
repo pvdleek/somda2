@@ -11,9 +11,9 @@ use Symfony\Component\HttpFoundation\Response;
  * Health check for the load balancer: reports unavailable while stop.txt exists (created by the deploy script to drain
  * traffic before the container is replaced)
  */
-class HealthCheckController
+final class HealthCheckController
 {
-    private const HEADERS = [
+    private const array HEADERS = [
         'Content-Type' => 'text/plain',
         'Cache-Control' => 'no-store',
     ];

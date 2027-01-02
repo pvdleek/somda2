@@ -9,10 +9,14 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 
-class ForumPostAlert extends AbstractType
+/**
+ * @psalm-extends AbstractType<array<string, mixed>>
+ */
+final class ForumPostAlert extends AbstractType
 {
-    public const FIELD_COMMENT = 'comment';
+    public const string FIELD_COMMENT = 'comment';
 
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add(self::FIELD_COMMENT, TextType::class, [

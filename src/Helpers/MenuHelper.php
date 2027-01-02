@@ -9,7 +9,7 @@ use App\Repository\BlockRepository;
 use App\Repository\ForumPostAlertRepository;
 use Twig\Extension\RuntimeExtensionInterface;
 
-class MenuHelper implements RuntimeExtensionInterface
+final class MenuHelper implements RuntimeExtensionInterface
 {
     public function __construct(
         private readonly AuthorizationHelper $authorization_helper,

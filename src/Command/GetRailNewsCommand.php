@@ -19,13 +19,13 @@ use Symfony\Component\Console\Output\OutputInterface;
     hidden: false,
 )]
 
-class GetRailNewsCommand extends Command
+final class GetRailNewsCommand extends Command
 {
-    private const TITLE_ONLY = 'titleOnly';
-    private const POSITIVE_WORD = 'positiveWord';
-    private const NEGATIVE_WORD = 'negativeWord';
+    private const string TITLE_ONLY = 'titleOnly';
+    private const string POSITIVE_WORD = 'positiveWord';
+    private const string NEGATIVE_WORD = 'negativeWord';
 
-    /** @var array<int, array<string, bool|string>> */
+    /** @var list<array{titleOnly: bool, positiveWord: string, negativeWord?: string}> */
     private static array $word_matches = [
         [self::TITLE_ONLY => false, self::POSITIVE_WORD => ' spoor ', self::NEGATIVE_WORD => 'opgespoord'],
         [self::TITLE_ONLY => false, self::POSITIVE_WORD => ' rail ', self::NEGATIVE_WORD => 'vangrail'],
@@ -56,23 +56,32 @@ class GetRailNewsCommand extends Command
     /**
      * @throws \Exception
      */
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $context = \stream_context_create(['ssl' => ['verify_peer' => false, 'verify_peer_name' => false]]);
         \libxml_set_streams_context($context);
         \libxml_use_internal_errors(true);
 
-        /** @var RailNewsSourceFeed[] $feeds */
         $feeds = $this->doctrine->getRepository(RailNewsSourceFeed::class)->findAll();
         foreach ($feeds as $feed) {
-            $local_filename = \tempnam(\sys_get_temp_dir(), 'news_feed_'.$feed->id.'_');
+            $feed_id = (int) $feed->id;
+            if (null === $feed->source) {
+                $output->writeln(\sprintf('  Feed %d has no source', $feed_id));
+                continue;
+            }
+
+            $local_filename = \tempnam(\sys_get_temp_dir(), 'news_feed_'.$feed_id.'_');
+            if (false === $local_filename) {
+                throw new \RuntimeException('Could not create a temporary file');
+            }
             if (false === \copy($feed->url, $local_filename, $context)) {
-                $output->writeln(\sprintf('  Failed to copy feed %d', $feed->id));
+                $output->writeln(\sprintf('  Failed to copy feed %d', $feed_id));
                 \unlink($local_filename);
                 continue;
             }
             if (false === $this->isXMLFileValid($local_filename)) {
-                $output->writeln(\sprintf('  Contents of feed %d are not valid', $feed->id));
+                $output->writeln(\sprintf('  Contents of feed %d are not valid', $feed_id));
                 \unlink($local_filename);
                 continue;
             }
@@ -81,14 +90,14 @@ class GetRailNewsCommand extends Command
             $errors = \libxml_get_errors();
             if (false === $rss || !empty($errors)) {
                 foreach (\libxml_get_errors() as $error) {
-                    $output->writeln(\sprintf('  Could not load feed %d: %s', $feed->id, $error->message));
+                    $output->writeln(\sprintf('  Could not load feed %d: %s', $feed_id, $error->message));
                 }
                 \unlink($local_filename);
                 continue;
             }
             \libxml_clear_errors();
 
-            foreach ($rss->channel->item as $item) {
+            foreach ($rss->channel->item ?? [] as $item) {
                 if (!$feed->filter_results || $this->isArticleMatch($item)) {
                     $this->saveItem($feed->source, $item, $this->getItemDescription($item));
                 }
@@ -111,8 +120,8 @@ class GetRailNewsCommand extends Command
         foreach (self::$word_matches as $word_match) {
             if ($this->isWordMatch($word_match, $item)) {
                 if (isset($word_match[self::NEGATIVE_WORD])) {
-                    if (\stripos($item->title->__toString(), $word_match[self::NEGATIVE_WORD]) === false
-                        && \stripos($item->description->__toString(), $word_match[self::NEGATIVE_WORD]) === false
+                    if (\stripos((string) $item->title, $word_match[self::NEGATIVE_WORD]) === false
+                        && \stripos((string) $item->description, $word_match[self::NEGATIVE_WORD]) === false
                     ) {
                         return true;
                     }
@@ -126,7 +135,7 @@ class GetRailNewsCommand extends Command
     }
 
     /**
-     * @param array<string, bool|string> $word_match
+     * @param array{titleOnly: bool, positiveWord: string, negativeWord?: string} $word_match
      */
     private function isWordMatch(array $word_match, \SimpleXMLElement $item): bool
     {
@@ -135,19 +144,19 @@ class GetRailNewsCommand extends Command
         }
 
         if ($word_match[self::TITLE_ONLY]) {
-            return \stripos($item->title->__toString(), $word_match[self::POSITIVE_WORD]) !== false;
+            return \stripos((string) $item->title, $word_match[self::POSITIVE_WORD]) !== false;
         }
 
-        return \stripos($item->title->__toString(), $word_match[self::POSITIVE_WORD]) !== false
-            || \stripos($item->description->__toString(), $word_match[self::POSITIVE_WORD]) !== false;
+        return \stripos((string) $item->title, $word_match[self::POSITIVE_WORD]) !== false
+            || \stripos((string) $item->description, $word_match[self::POSITIVE_WORD]) !== false;
     }
 
     private function getItemDescription(\SimpleXMLElement $item): string
     {
-        $description = \trim(\strip_tags(\str_replace('?', '', $item->description->__toString())));
-        $description = \preg_replace('/\s\s+/', ' ', $description);
+        $description = \trim(\strip_tags(\str_replace('?', '', (string) $item->description)));
+        $description = \preg_replace('/\s\s+/', ' ', $description) ?? $description;
         if (\strlen($description) < 1) {
-            return $item->title->__toString();
+            return (string) $item->title;
         }
 
         return $description;
@@ -155,12 +164,11 @@ class GetRailNewsCommand extends Command
 
     private function saveItem(RailNewsSource $source, \SimpleXMLElement $item, string $description): void
     {
-        /** @var RailNews|null $rail_news */
-        $rail_news = $this->doctrine->getRepository(RailNews::class)->findOneBy(['url' => $item->link->__toString()]);
+        $rail_news = $this->doctrine->getRepository(RailNews::class)->findOneBy(['url' => (string) $item->link]);
         if (null === $rail_news) {
             $rail_news = new RailNews();
-            $rail_news->title = $item->title->__toString();
-            $rail_news->url = $item->link->__toString();
+            $rail_news->title = (string) $item->title;
+            $rail_news->url = (string) $item->link;
             $rail_news->introduction = \html_entity_decode($description, ENT_NOQUOTES, 'UTF-8');
             $rail_news->timestamp = isset($item->pubDate) ? new \DateTime($item->pubDate->__toString()) : new \DateTime();
             $rail_news->approved = false;
@@ -170,8 +178,8 @@ class GetRailNewsCommand extends Command
 
             $this->doctrine->getManager()->persist($rail_news);
         } elseif ($rail_news->automatic_updates) {
-            $rail_news->title = $item->title->__toString();
-            $rail_news->url = $item->link->__toString();
+            $rail_news->title = (string) $item->title;
+            $rail_news->url = (string) $item->link;
             $rail_news->introduction = \html_entity_decode($description, ENT_NOQUOTES, 'UTF-8');
             $rail_news->timestamp = isset($item->pubDate) ? new \DateTime($item->pubDate->__toString()) : new \DateTime();
         }
@@ -181,7 +189,7 @@ class GetRailNewsCommand extends Command
     {
         $xml_content = \file_get_contents($xml_filename);
 
-        if ('' === \trim($xml_content)) {
+        if (false === $xml_content || '' === $xml_content || '' === \trim($xml_content)) {
             return false;
         }
 

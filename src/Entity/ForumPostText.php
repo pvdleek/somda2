@@ -7,7 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class ForumPostText
+final class ForumPostText
 {
     #[ORM\Id]
     #[ORM\OneToOne(targetEntity: ForumPost::class, inversedBy: 'text')]

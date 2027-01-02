@@ -18,8 +18,12 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\GreaterThan;
 use Symfony\Component\Validator\Constraints\LessThan;
 
-class RouteList extends AbstractType
+/**
+ * @psalm-extends AbstractType<RouteListEntity>
+ */
+final class RouteList extends AbstractType
 {
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -71,6 +75,7 @@ class RouteList extends AbstractType
             ]);
     }
 
+    #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => RouteListEntity::class ]);

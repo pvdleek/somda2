@@ -10,12 +10,13 @@ use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Exception as DBALException;
 use Doctrine\DBAL\Driver\Exception as DBALDriverException;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<ForumPost>
  */
-class ForumPostRepository extends ServiceEntityRepository
+final class ForumPostRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -40,7 +41,7 @@ class ForumPostRepository extends ServiceEntityRepository
             ->join('p.text', 'postText')
             ->leftJoin('p.editor', 'editor')
             ->where('p.discussion = :discussion')
-            ->setParameter('discussion', $discussion)
+            ->setParameter('discussion', $discussion->id, Types::INTEGER)
             ->addOrderBy('p.timestamp', $order_direction)
             ->setMaxResults($limit)
             ->setFirstResult($offset)

@@ -15,7 +15,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
-class ForumPostFavoriteController
+final class ForumPostFavoriteController
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -32,8 +32,8 @@ class ForumPostFavoriteController
 
         return $this->template_helper->render('forum/favorites.html.twig', [
             TemplateHelper::PARAMETER_PAGE_TITLE => 'Forum favorieten',
-            'favorites' => $this->forum_discussion_repository->findByFavorites($this->user_helper->getUser()),
-            'postFavorites' => $this->forum_post_repository->findByFavorites($this->user_helper->getUser()),
+            'favorites' => $this->forum_discussion_repository->findByFavorites($this->user_helper->getAuthenticatedUser()),
+            'postFavorites' => $this->forum_post_repository->findByFavorites($this->user_helper->getAuthenticatedUser()),
         ]);
     }
 
@@ -127,7 +127,6 @@ class ForumPostFavoriteController
             return new JsonResponse();
         }
 
-        /** @var ForumPostFavorite|null $favorite */
         $favorite = $this->doctrine->getRepository(ForumPostFavorite::class)->findOneBy(
             ['post' => $post, 'user' => $this->user_helper->getUser()]
         );
@@ -148,7 +147,6 @@ class ForumPostFavoriteController
             return null;
         }
 
-        /** @var ForumFavorite|null $favorite */
         $favorite = $this->doctrine->getRepository(ForumFavorite::class)->findOneBy(
             ['discussion' => $discussion, 'user' => $this->user_helper->getUser()]
         );

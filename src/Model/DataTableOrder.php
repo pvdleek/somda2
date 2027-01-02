@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Model;
 
-class DataTableOrder
+final class DataTableOrder
 {
     public string $column;
 

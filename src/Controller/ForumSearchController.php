@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\ForumForum;
 use App\Form\ForumSearch;
+use App\Generics\RouteGenerics;
 use App\Helpers\FormHelper;
 use App\Helpers\ForumSearchHelper;
 use App\Helpers\TemplateHelper;
@@ -13,7 +14,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class ForumSearchController
+final class ForumSearchController
 {
     public function __construct(
         private readonly FormHelper $form_helper,
@@ -51,6 +52,10 @@ class ForumSearchController
         $forum = $this->form_helper->getDoctrine()->getRepository(ForumForum::class)->find(
             $_ENV['NOTEWORTHY_STUFF_FORUM_ID']
         );
+        if (null === $forum) {
+            return $this->form_helper->getRedirectHelper()->redirectToRoute(RouteGenerics::ROUTE_FORUM);
+        }
+
         return $this->form_helper->getRedirectHelper()->redirectToRoute(
             'forum_forum',
             ['id' => $forum->id, 'name' => $forum->name]

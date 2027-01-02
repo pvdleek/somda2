@@ -5,19 +5,18 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Generics\RoleGenerics;
-use App\Entity\Location;
 use App\Helpers\TemplateHelper;
 use App\Helpers\UserHelper;
 use App\Repository\LocationRepository;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
-class LocationController
+final class LocationController
 {
-    public const SEARCH_METHOD_CHARACTER = 'letter';
-    public const SEARCH_METHOD_SINGLE = 'specifiek';
-    public const SEARCH_METHOD_NAME = 'naam';
-    public const SEARCH_METHOD_DESCRIPTION = 'omschrijving';
+    public const string SEARCH_METHOD_CHARACTER = 'letter';
+    public const string SEARCH_METHOD_SINGLE = 'specifiek';
+    public const string SEARCH_METHOD_NAME = 'naam';
+    public const string SEARCH_METHOD_DESCRIPTION = 'omschrijving';
 
     public function __construct(
         private readonly UserHelper $user_helper,
@@ -35,16 +34,16 @@ class LocationController
                 if ($search === '*') {
                     $search = '%';
                 }
-                $locations = $this->location_repository->findByName($search.'%');
+                $locations = $this->location_repository->findByName((string) $search.'%');
                 break;
             case self::SEARCH_METHOD_SINGLE:
-                $locations = $this->location_repository->findByName($search);
+                $locations = $this->location_repository->findByName((string) $search);
                 break;
             case self::SEARCH_METHOD_NAME:
-                $locations = $this->location_repository->findByName('%'.$search.'%');
+                $locations = $this->location_repository->findByName('%'.(string) $search.'%');
                 break;
             case self::SEARCH_METHOD_DESCRIPTION:
-                $locations = $this->location_repository->findByDescription('%'.$search.'%');
+                $locations = $this->location_repository->findByDescription('%'.(string) $search.'%');
                 break;
             default:
                 $locations = $this->location_repository->findAll();
@@ -60,7 +59,6 @@ class LocationController
 
     public function jsonAction(string $search): JsonResponse
     {
-        /** @var Location[] $locations */
         $locations = $this->location_repository->findByName($search);
         if (\count($locations) < 1) {
             $locations = $this->location_repository->findByName('%'.$search.'%');

@@ -13,10 +13,11 @@ use App\Traits\DateTrait;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 
-class AppExtension extends AbstractExtension
+final class AppExtension extends AbstractExtension
 {
     use DateTrait;
 
+    #[\Override]
     public function getFilters(): array
     {
         return [

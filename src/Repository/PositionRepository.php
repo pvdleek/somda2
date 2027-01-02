@@ -11,7 +11,7 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * @extends ServiceEntityRepository<Position>
  */
-class PositionRepository extends ServiceEntityRepository
+final class PositionRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {

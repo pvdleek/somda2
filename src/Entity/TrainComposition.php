@@ -10,9 +10,9 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
 #[ORM\Index(name: 'unq_somda_mat_sms__typeid', columns: ['typeid'])]
-class TrainComposition extends TrainCompositionBase
+final class TrainComposition extends TrainCompositionBase
 {
-    public const NUMBER_OF_CARS = 13;
+    public const int NUMBER_OF_CARS = 13;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -23,48 +23,62 @@ class TrainComposition extends TrainCompositionBase
     #[ORM\JoinColumn(name: 'typeid', referencedColumnName: 'typeid')]
     public ?TrainCompositionType $type = null;
 
+    #[\Override]
     #[ORM\Column(name: 'bak1', length: 15, nullable: true)]
     public ?string $car1 = null;
 
+    #[\Override]
     #[ORM\Column(name: 'bak2', length: 15, nullable: true)]
     public ?string $car2 = null;
 
+    #[\Override]
     #[ORM\Column(name: 'bak3', length: 15, nullable: true)]
     public ?string $car3 = null;
 
+    #[\Override]
     #[ORM\Column(name: 'bak4', length: 15, nullable: true)]
     public ?string $car4 = null;
 
+    #[\Override]
     #[ORM\Column(name: 'bak5', length: 15, nullable: true)]
     public ?string $car5 = null;
 
+    #[\Override]
     #[ORM\Column(name: 'bak6', length: 15, nullable: true)]
     public ?string $car6 = null;
 
+    #[\Override]
     #[ORM\Column(name: 'bak7', length: 15, nullable: true)]
     public ?string $car7 = null;
 
+    #[\Override]
     #[ORM\Column(name: 'bak8', length: 15, nullable: true)]
     public ?string $car8 = null;
 
+    #[\Override]
     #[ORM\Column(name: 'bak9', length: 15, nullable: true)]
     public ?string $car9 = null;
 
+    #[\Override]
     #[ORM\Column(name: 'bak10', length: 15, nullable: true)]
     public ?string $car10 = null;
 
+    #[\Override]
     #[ORM\Column(name: 'bak11', length: 15, nullable: true)]
     public ?string $car11 = null;
 
+    #[\Override]
     #[ORM\Column(name: 'bak12', length: 15, nullable: true)]
     public ?string $car12 = null;
 
+    #[\Override]
     #[ORM\Column(name: 'bak13', length: 15, nullable: true)]
     public ?string $car13 = null;
 
     #[ORM\Column(name: 'last_update', nullable: true)]
     public ?\DateTime $last_update_timestamp = null;
 
+    #[\Override]
     #[ORM\Column(name: 'opmerkingen', length: 255, nullable: true)]
     public ?string $note = null;
 
@@ -94,7 +108,7 @@ class TrainComposition extends TrainCompositionBase
         return $this;
     }
 
-    public function getType(): TrainCompositionType
+    public function getType(): ?TrainCompositionType
     {
         return $this->type;
     }

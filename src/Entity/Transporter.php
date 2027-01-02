@@ -13,7 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity]
 #[ORM\UniqueConstraint(name: 'unq_somda_vervoerder__omschrijving', columns: ['omschrijving'])]
 #[UniqueEntity(fields: ['name'], message: 'Er bestaat al een vervoerder met deze naam')]
-class Transporter
+final class Transporter
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

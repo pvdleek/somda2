@@ -16,7 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     hidden: false,
 )]
 
-class UpdateRouteListsCommand extends Command
+final class UpdateRouteListsCommand extends Command
 {
     public function __construct(
         private readonly Connection $connection,
@@ -24,6 +24,7 @@ class UpdateRouteListsCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $query = 'DELETE FROM `route_list_route`';

@@ -22,7 +22,10 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-class UserPreferences extends AbstractType
+/**
+ * @psalm-extends AbstractType<UserEntity>
+ */
+final class UserPreferences extends AbstractType
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -32,6 +35,7 @@ class UserPreferences extends AbstractType
     /**
      * @throws \Exception
      */
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         /** @var UserPreference[] $all_settings */
@@ -104,6 +108,7 @@ class UserPreferences extends AbstractType
         }
     }
 
+    #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([

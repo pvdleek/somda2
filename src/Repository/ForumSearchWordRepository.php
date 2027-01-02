@@ -12,7 +12,7 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * @extends ServiceEntityRepository<ForumSearchWord>
  */
-class ForumSearchWordRepository extends ServiceEntityRepository
+final class ForumSearchWordRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -28,6 +28,10 @@ class ForumSearchWordRepository extends ServiceEntityRepository
         $word_id_list = [];
         foreach ($words as $word) {
             $word_id_list[] = $word->id;
+        }
+
+        if (\count($word_id_list) < 1) {
+            return [];
         }
 
         $query_builder = $this->getEntityManager()

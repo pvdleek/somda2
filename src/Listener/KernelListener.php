@@ -18,18 +18,18 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
 use Symfony\Component\Stopwatch\Stopwatch;
 
-class KernelListener implements EventSubscriberInterface
+final class KernelListener implements EventSubscriberInterface
 {
     use TargetPathTrait;
 
-    private const STOPWATCH_NAME = 'main';
+    private const string STOPWATCH_NAME = 'main';
 
-    private ?Stopwatch $stopwatch;
+    private readonly Stopwatch $stopwatch;
 
-    private ?string $route;
+    private ?string $route = null;
 
     /** @var array<string, mixed>|null */
-    private ?array $route_parameters;
+    private ?array $route_parameters = null;
 
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -38,6 +38,7 @@ class KernelListener implements EventSubscriberInterface
         $this->stopwatch = new Stopwatch(true);
     }
 
+    #[\Override]
     public static function getSubscribedEvents(): array
     {
         return [
@@ -62,11 +63,10 @@ class KernelListener implements EventSubscriberInterface
         $this->route = (string) $event->getRequest()->attributes->get('_route');
         $this->route_parameters = (array) $event->getRequest()->attributes->get('_route_params');
 
-        if (null !== $this->user_helper->getUser()
-            && $this->user_helper->getUser()->ban_expire_timestamp >= new \DateTime()
-        ) {
+        $ban_expire_timestamp = $this->user_helper->getUser()?->ban_expire_timestamp;
+        if (null !== $ban_expire_timestamp && $ban_expire_timestamp >= new \DateTime()) {
             throw new AccessDeniedException(
-                'Je kunt tot '.$this->user_helper->getUser()->ban_expire_timestamp->format(DateGenerics::DATE_FORMAT).' geen gebruik maken van Somda'
+                'Je kunt tot '.$ban_expire_timestamp->format(DateGenerics::DATE_FORMAT).' geen gebruik maken van Somda'
             );
         }
     }
@@ -88,11 +88,11 @@ class KernelListener implements EventSubscriberInterface
             $log = new Log();
             $log->user = $this->user_helper->getUser();
             $log->timestamp = new \DateTime();
-            $log->ip_address = \ip2long($event->getRequest()->getClientIp());
+            $log->ip_address = (int) \ip2long($event->getRequest()->getClientIp() ?? '');
             $log->route = $this->route ?? '';
             $log->route_parameters = $this->route_parameters ?? [];
-            $log->duration = $stopwatch_event->getDuration() / 1000;
-            $log->memory_usage = \floatval(\sprintf('%+08.3f', $stopwatch_event->getMemory())) / 1024 / 1024;
+            $log->duration = (float) $stopwatch_event->getDuration() / 1000.0;
+            $log->memory_usage = \floatval(\sprintf('%+08.3f', $stopwatch_event->getMemory())) / 1024.0 / 1024.0;
             $this->doctrine->getManager()->persist($log);
         }
 
@@ -107,7 +107,10 @@ class KernelListener implements EventSubscriberInterface
     private function saveVisit(): void
     {
         if ($this->user_helper->userIsLoggedIn()) {
-            $this->user_helper->getUser()->last_visit = new \DateTime();
+            $user = $this->user_helper->getUser();
+            if (null !== $user) {
+                $user->last_visit = new \DateTime();
+            }
         }
     }
 

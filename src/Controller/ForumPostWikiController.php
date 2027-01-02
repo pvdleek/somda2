@@ -11,7 +11,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
-class ForumPostWikiController
+final class ForumPostWikiController
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -23,7 +23,6 @@ class ForumPostWikiController
     {
         $this->user_helper->denyAccessUnlessGranted(RoleGenerics::ROLE_ADMIN_WIKI);
 
-        /** @var ForumPost|null $post */
         $post = $this->doctrine->getRepository(ForumPost::class)->find($id);
         if (null === $post) {
             throw new AccessDeniedException('This post does not exist');

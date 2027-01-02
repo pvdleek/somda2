@@ -5,7 +5,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class TrainsForForum
+final class TrainsForForum
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

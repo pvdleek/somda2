@@ -14,11 +14,11 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Index(name: 'idx_somda_forum_forums__catid', columns: ['catid'])]
 class ForumForum
 {
-    public const TYPE_PUBLIC = 0;
-    public const TYPE_LOGGED_IN = 1;
-    public const TYPE_MODERATORS_ONLY = 3;
-    public const TYPE_ARCHIVE = 4;
-    public const TYPE_VALUES = [
+    public const int TYPE_PUBLIC = 0;
+    public const int TYPE_LOGGED_IN = 1;
+    public const int TYPE_MODERATORS_ONLY = 3;
+    public const int TYPE_ARCHIVE = 4;
+    public const array TYPE_VALUES = [
         self::TYPE_PUBLIC,
         self::TYPE_LOGGED_IN,
         self::TYPE_MODERATORS_ONLY,

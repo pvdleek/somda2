@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
 #[ORM\Index(name: 'idx_somda_ddar__matid', columns: ['matid'])]
-class Ddar
+final class Ddar
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\TrainTableYear;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\Persistence\ManagerRegistry;
@@ -31,7 +32,7 @@ class TrainTableYearRepository extends ServiceEntityRepository
             ->select('t')
             ->from(TrainTableYear::class, 't')
             ->andWhere(':checkDate BETWEEN t.start_date AND t.end_date')
-            ->setParameter('checkDate', $check_date)
+            ->setParameter('checkDate', \DateTimeImmutable::createFromMutable($check_date), Types::DATETIME_IMMUTABLE)
             ->setMaxResults(1);
         try {
             return $query_builder->getQuery()->getSingleResult();

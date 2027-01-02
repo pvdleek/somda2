@@ -17,8 +17,8 @@ use Twig\Extension\RuntimeExtensionInterface;
 
 class UserHelper implements ResetInterface, RuntimeExtensionInterface
 {
-    private const ADMINISTRATOR_UID = 1;
-    private const MODERATOR_UID = 2;
+    private const int ADMINISTRATOR_UID = 1;
+    private const int MODERATOR_UID = 2;
 
     /** @var UserInterface|null */
     private ?UserInterface $user = null;
@@ -32,6 +32,7 @@ class UserHelper implements ResetInterface, RuntimeExtensionInterface
     /**
      * Services outlive a request in the RoadRunner workers, so the state has to be cleared between requests
      */
+    #[\Override]
     public function reset(): void
     {
         $this->user = null;
@@ -47,6 +48,15 @@ class UserHelper implements ResetInterface, RuntimeExtensionInterface
     }
 
     /**
+     * For actions that are only available to users that are logged in
+     * @throws AccessDeniedException
+     */
+    public function getAuthenticatedUser(): User
+    {
+        return $this->getUser() ?? throw new AccessDeniedException('The user is not logged in');
+    }
+
+    /**
      * @throws AccessDeniedException
      */
     public function denyAccessUnlessGranted(string $role): void
@@ -58,12 +68,18 @@ class UserHelper implements ResetInterface, RuntimeExtensionInterface
 
     public function getAdministratorUser(): User
     {
-        return $this->doctrine->getRepository(User::class)->find(self::ADMINISTRATOR_UID);
+        return $this->getSystemUser(self::ADMINISTRATOR_UID);
     }
 
     public function getModeratorUser(): User
     {
-        return $this->doctrine->getRepository(User::class)->find(self::MODERATOR_UID);
+        return $this->getSystemUser(self::MODERATOR_UID);
+    }
+
+    private function getSystemUser(int $id): User
+    {
+        return $this->doctrine->getRepository(User::class)->find($id)
+            ?? throw new \LogicException('The system user with id '.$id.' does not exist');
     }
 
     public function userIsLoggedIn(): bool
@@ -72,18 +88,19 @@ class UserHelper implements ResetInterface, RuntimeExtensionInterface
     }
 
     /**
+     * @return ($no_default is true ? UserPreferenceValue|null : UserPreferenceValue)
      * @throws \Exception
      */
     public function getPreferenceByKey(string $key, bool $no_default = false): ?UserPreferenceValue
     {
-        /** @var UserPreference|null $user_preference */
         $user_preference = $this->doctrine->getRepository(UserPreference::class)->findOneBy(['key' => $key]);
         if (null === $user_preference) {
             throw new UnknownUserPreferenceKey('Preference with key "'.$key.'" does not exist');
         }
 
-        if (null !== $this->getUser()) {
-            foreach ($this->getUser()->getPreferences() as $preference) {
+        $user = $this->getUser();
+        if (null !== $user) {
+            foreach ($user->getPreferences() as $preference) {
                 if ($preference->preference === $user_preference) {
                     return $preference;
                 }
@@ -98,7 +115,7 @@ class UserHelper implements ResetInterface, RuntimeExtensionInterface
         $user_preference_value = new UserPreferenceValue();
         $user_preference_value->preference = $user_preference;
         $user_preference_value->value = $user_preference->default_value;
-        if (null !== $user = $this->getUser()) {
+        if (null !== $user) {
             $user_preference_value->user = $user;
             $this->doctrine->getManager()->persist($user_preference_value);
             $this->doctrine->getManager()->flush();
@@ -113,7 +130,7 @@ class UserHelper implements ResetInterface, RuntimeExtensionInterface
     public function getSignatureForUser(User $user): string
     {
         foreach ($user->getPreferences() as $preference) {
-            if ($preference->preference->key === UserPreference::KEY_FORUM_SIGNATURE) {
+            if ($preference->preference?->key === UserPreference::KEY_FORUM_SIGNATURE) {
                 return $preference->value;
             }
         }

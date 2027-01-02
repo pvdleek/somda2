@@ -25,14 +25,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
-class MySpotsController
+final class MySpotsController
 {
-    private const COLUMN_DATA = 'data';
-    private const COLUMN_SEARCH = 'search';
-    private const COLUMN_SEARCH_VALUE = 'value';
+    private const string COLUMN_DATA = 'data';
+    private const string COLUMN_SEARCH = 'search';
+    private const string COLUMN_SEARCH_VALUE = 'value';
 
-    private const BULK_ACTION_DATE = 'date';
-    private const BULK_ACTION_LOCATION = 'location';
+    private const string BULK_ACTION_DATE = 'date';
+    private const string BULK_ACTION_LOCATION = 'location';
 
     public function __construct(
         private readonly FormHelper $form_helper,
@@ -77,12 +77,12 @@ class MySpotsController
         $response = [
             'draw' => (int) $request->query->get('draw'),
             'recordsTotal' => $this->spot_repository->countAll($this->user_helper->getUser()),
-            'recordsFiltered' => $this->spot_repository->countForMySpots($this->user_helper->getUser(), $spot_filter),
+            'recordsFiltered' => $this->spot_repository->countForMySpots($this->user_helper->getAuthenticatedUser(), $spot_filter),
             self::COLUMN_DATA => [],
         ];
 
         $spots = $this->spot_repository->findForMySpots(
-            $this->user_helper->getUser(),
+            $this->user_helper->getAuthenticatedUser(),
             $spot_filter,
             (int) $request->query->get('length'),
             (int) $request->query->get('start'),
@@ -107,7 +107,7 @@ class MySpotsController
                     $spot_filter->spot_date = \DateTime::createFromFormat(
                         'd-m-Y',
                         $column[self::COLUMN_SEARCH][self::COLUMN_SEARCH_VALUE]
-                    );
+                    ) ?: null;
                 } elseif ($column[self::COLUMN_DATA] === 'location') {
                     $spot_filter->location = $column[self::COLUMN_SEARCH][self::COLUMN_SEARCH_VALUE];
                 } elseif ($column[self::COLUMN_DATA] === 'train') {
@@ -133,14 +133,15 @@ class MySpotsController
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $spot_input = new SpotInput();
+            $spot_input = new SpotInput(
+                $this->user_helper->getAuthenticatedUser(),
+                $form->get('spot_date')->getData(),
+                $form->get('location')->getData()
+            );
             $spot_input->existing_spot_id = $spot->id;
-            $spot_input->user = $this->user_helper->getUser();
-            $spot_input->spot_date = $form->get('spot_date')->getData();
             $spot_input->train_number = $form->get('train')->getData();
             $spot_input->route_number = $form->get('route')->getData();
             $spot_input->position_id = $form->get('position')->getData()->id;
-            $spot_input->location = $form->get('location')->getData();
             $spot_input->extra = $form->get('extra')->getData() ?? '';
             $spot_input->user_extra = $form->get('user_extra')->getData();
 
@@ -175,7 +176,7 @@ class MySpotsController
         $this->user_helper->denyAccessUnlessGranted(RoleGenerics::ROLE_SPOTS_EDIT);
 
         $id_array = \array_filter(\explode(',', $id_list));
-        $spots = $this->spot_repository->findByIdsAndUser($id_array, $this->user_helper->getUser());
+        $spots = $this->spot_repository->findByIdsAndUser($id_array, $this->user_helper->getAuthenticatedUser());
 
         $manager = $this->form_helper->getDoctrine()->getManager();
         foreach ($spots as $spot) {
@@ -212,7 +213,7 @@ class MySpotsController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $spots = $this->spot_repository->findByIdsAndUser($id_array, $this->user_helper->getUser());
+            $spots = $this->spot_repository->findByIdsAndUser($id_array, $this->user_helper->getAuthenticatedUser());
             foreach ($spots as $spot) {
                 if (self::BULK_ACTION_DATE === $type) {
                     $spot->spot_date = $form->get('date')->getData();
@@ -227,7 +228,7 @@ class MySpotsController
             return $this->form_helper->getRedirectHelper()->redirectToRoute('my_spots');
         }
 
-        $spots = $this->spot_repository->findByIdsAndUserForDisplay($id_array, $this->user_helper->getUser());
+        $spots = $this->spot_repository->findByIdsAndUserForDisplay($id_array, $this->user_helper->getAuthenticatedUser());
         return $this->template_helper->render('spots/editBulk.html.twig', [
             TemplateHelper::PARAMETER_PAGE_TITLE => 'Bewerk meerdere spots',
             TemplateHelper::PARAMETER_FORM => $form->createView(),

@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-class ForumDiscussionController
+final class ForumDiscussionController
 {
     public function __construct(
         private readonly SluggerInterface $slugger,
@@ -39,9 +39,8 @@ class ForumDiscussionController
      */
     public function indexAction(Request $request, int $id, ?int $page_number = null, ?int $post_id = null): Response|RedirectResponse
     {
-        /** @var ForumDiscussion|null $discussion */
         $discussion = $this->form_helper->getDoctrine()->getRepository(ForumDiscussion::class)->find($id);
-        if (null === $discussion) {
+        if (null === $discussion || null === $discussion->forum) {
             return $this->form_helper->getRedirectHelper()->redirectToRoute(RouteGenerics::ROUTE_FORUM);
         }
 
@@ -79,14 +78,13 @@ class ForumDiscussionController
         if (\count($banners) < 1) {
             return null;
         }
-        /** @var Banner $forum_banner */
         $forum_banner = $banners[\random_int(0, \count($banners) - 1)];
 
         // Create a view for this banner
         $banner_view = new BannerView();
         $banner_view->banner = $forum_banner;
         $banner_view->timestamp = new \DateTime();
-        $banner_view->ip_address = (int) \inet_pton($request->getClientIp());
+        $banner_view->ip_address = (int) \ip2long($request->getClientIp() ?? '');
         $this->form_helper->getDoctrine()->getManager()->persist($banner_view);
         $this->form_helper->getDoctrine()->getManager()->flush();
 
@@ -100,22 +98,22 @@ class ForumDiscussionController
     {
         $this->user_helper->denyAccessUnlessGranted(RoleGenerics::ROLE_USER);
 
-        /** @var ForumForum|null $forum */
+        $user = $this->user_helper->getAuthenticatedUser();
         $forum = $this->form_helper->getDoctrine()->getRepository(ForumForum::class)->find($id);
-        if (null === $forum || !$this->forum_authorization_helper->mayPost($forum, $this->user_helper->getUser())) {
+        if (null === $forum || !$this->forum_authorization_helper->mayPost($forum, $user)) {
             return $this->form_helper->getRedirectHelper()->redirectToRoute(RouteGenerics::ROUTE_FORUM);
         }
 
         $forum_discussion = new ForumDiscussion();
         $forum_discussion->forum = $forum;
-        $forum_discussion->author = $this->user_helper->getUser();
+        $forum_discussion->author = $user;
 
         $form = $this->form_helper->getFactory()->create(ForumDiscussionForm::class, $forum_discussion);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->form_helper->addPost(
                 $forum_discussion,
-                $this->user_helper->getUser(),
+                $user,
                 $form->get('signature_on')->getData(),
                 $form->get('text')->getData()
             );

@@ -8,7 +8,7 @@ use App\Entity\Route;
 use App\Entity\RouteList;
 use App\Entity\TrainTableYear;
 
-class RoutesDisplay
+final class RoutesDisplay
 {
     public ?TrainTableYear $train_table_year = null;
 

@@ -10,7 +10,7 @@ use App\Helpers\UserHelper;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
-class HomeLayoutController
+final class HomeLayoutController
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,

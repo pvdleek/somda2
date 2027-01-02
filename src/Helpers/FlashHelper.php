@@ -8,9 +8,9 @@ use Symfony\Component\HttpFoundation\Session\Session;
 
 class FlashHelper
 {
-    public const FLASH_TYPE_INFORMATION = 'info';
-    public const FLASH_TYPE_WARNING = 'warn';
-    public const FLASH_TYPE_ERROR = 'alert';
+    public const string FLASH_TYPE_INFORMATION = 'info';
+    public const string FLASH_TYPE_WARNING = 'warn';
+    public const string FLASH_TYPE_ERROR = 'alert';
 
     public function __construct(
         private readonly RequestStack $request_stack,
@@ -19,11 +19,11 @@ class FlashHelper
 
     public function add(string $type, string $message): void
     {
-        if (!\in_array($type, [self::FLASH_TYPE_INFORMATION, self::FLASH_TYPE_WARNING, self::FLASH_TYPE_ERROR])) {
+        if (!\in_array($type, [self::FLASH_TYPE_INFORMATION, self::FLASH_TYPE_WARNING, self::FLASH_TYPE_ERROR], true)) {
             $type = self::FLASH_TYPE_ERROR;
         }
         /** @var Session $session */
-        $session = $this->request_stack->getCurrentRequest()->getSession();
+        $session = $this->request_stack->getSession();
         $session->getFlashBag()->add($type, $message);
     }
 }

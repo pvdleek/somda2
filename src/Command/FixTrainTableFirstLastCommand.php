@@ -19,17 +19,17 @@ use Symfony\Component\Console\Output\OutputInterface;
     hidden: false,
 )]
 
-class FixTrainTableFirstLastCommand extends Command
+final class FixTrainTableFirstLastCommand extends Command
 {
-    private const OPTION_YEAR = 'year';
-    private const OPTION_DRY_RUN = 'dry-run';
+    private const string OPTION_YEAR = 'year';
+    private const string OPTION_DRY_RUN = 'dry-run';
 
     /**
      * Day-number (1 = monday ... 7 = sunday) to the column in route_operation_days
      */
-    private const DAY_COLUMNS = [1 => 'ma', 2 => 'di', 3 => 'wo', 4 => 'do', 5 => 'vr', 6 => 'za', 7 => 'zf'];
+    private const array DAY_COLUMNS = [1 => 'ma', 2 => 'di', 3 => 'wo', 4 => 'do', 5 => 'vr', 6 => 'za', 7 => 'zf'];
 
-    private const FIELDS = ['v_locatieid', 'v_actie', 'v_tijd', 'a_locatieid', 'a_actie', 'a_tijd'];
+    private const array FIELDS = ['v_locatieid', 'v_actie', 'v_tijd', 'a_locatieid', 'a_actie', 'a_tijd'];
 
     public function __construct(
         private readonly Connection $connection,
@@ -38,6 +38,7 @@ class FixTrainTableFirstLastCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function configure(): void
     {
         $this
@@ -53,22 +54,24 @@ class FixTrainTableFirstLastCommand extends Command
     /**
      * @throws \Exception
      */
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $train_table_year = $this->getTrainTableYear($input->getOption(self::OPTION_YEAR));
-        if (null === $train_table_year) {
+        $train_table_year_id = $train_table_year?->id;
+        if (null === $train_table_year || null === $train_table_year_id) {
             $output->writeln('<error>Train-table-year not found</error>');
             return Command::FAILURE;
         }
         $dry_run = $input->getOption(self::OPTION_DRY_RUN) === true;
 
         $output->writeln(
-            'Processing train-table-year '.$train_table_year->name.' ('.$train_table_year->id.')'
+            'Processing train-table-year '.$train_table_year->name.' ('.$train_table_year_id.')'
             .($dry_run ? ' [dry-run]' : '')
         );
 
-        $expected = $this->getExpectedFirstLasts($train_table_year->id);
-        $existing = $this->getExistingFirstLasts($train_table_year->id);
+        $expected = $this->getExpectedFirstLasts($train_table_year_id);
+        $existing = $this->getExistingFirstLasts($train_table_year_id);
 
         $inserted = $updated = $deleted = 0;
 
@@ -78,7 +81,7 @@ class FixTrainTableFirstLastCommand extends Command
         try {
             foreach ($expected as $key => $values) {
                 [$route_id, $day_number] = \array_map('intval', \explode('-', $key));
-                $identifier = ['tdr_nr' => $train_table_year->id, 'treinid' => $route_id, 'dag' => $day_number];
+                $identifier = ['tdr_nr' => $train_table_year_id, 'treinid' => $route_id, 'dag' => $day_number];
 
                 if (!isset($existing[$key])) {
                     ++$inserted;
@@ -90,7 +93,7 @@ class FixTrainTableFirstLastCommand extends Command
                     if ($output->isVerbose()) {
                         $output->writeln(
                             'Update route '.$route_id.' day '.$day_number.': '
-                            .\json_encode($existing[$key]).' => '.\json_encode($values)
+                            .\json_encode($existing[$key], \JSON_THROW_ON_ERROR).' => '.\json_encode($values, \JSON_THROW_ON_ERROR)
                         );
                     }
                     if (!$dry_run) {
@@ -107,7 +110,7 @@ class FixTrainTableFirstLastCommand extends Command
                 if (!$dry_run) {
                     $this->connection->delete(
                         'train_table_first_last',
-                        ['tdr_nr' => $train_table_year->id, 'treinid' => $route_id, 'dag' => $day_number]
+                        ['tdr_nr' => $train_table_year_id, 'treinid' => $route_id, 'dag' => $day_number]
                     );
                 }
             }

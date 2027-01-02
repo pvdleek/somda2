@@ -14,7 +14,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-class TrainTableHelper implements ResetInterface
+final class TrainTableHelper implements ResetInterface
 {
     use DateTrait;
 
@@ -41,6 +41,7 @@ class TrainTableHelper implements ResetInterface
     /**
      * Services outlive a request in the RoadRunner workers, so the state has to be cleared between requests
      */
+    #[\Override]
     public function reset(): void
     {
         $this->train_table_year = null;
@@ -49,9 +50,9 @@ class TrainTableHelper implements ResetInterface
         $this->error_messages = [];
     }
 
-    public function setTrainTableYear(int $train_table_year_id): void
+    public function setTrainTableYear(?int $train_table_year_id): void
     {
-        $this->train_table_year = $this->doctrine->getRepository(TrainTableYear::class)->find($train_table_year_id);
+        $this->train_table_year = null === $train_table_year_id ? null : $this->doctrine->getRepository(TrainTableYear::class)->find($train_table_year_id);
     }
 
     public function getTrainTableYear(): ?TrainTableYear
@@ -59,9 +60,9 @@ class TrainTableHelper implements ResetInterface
         return $this->train_table_year;
     }
 
-    public function setRoute(string $route_number): void
+    public function setRoute(?string $route_number): void
     {
-        $this->route = $this->doctrine->getRepository(Route::class)->findOneBy(['number' => $route_number]);
+        $this->route = null === $route_number ? null : $this->doctrine->getRepository(Route::class)->findOneBy(['number' => $route_number]);
     }
 
     public function getRoute(): ?Route
@@ -69,9 +70,9 @@ class TrainTableHelper implements ResetInterface
         return $this->route;
     }
 
-    public function setLocation(string $location_name): void
+    public function setLocation(?string $location_name): void
     {
-        $this->location = $this->location_repository->findOneByName($location_name);
+        $this->location = null === $location_name ? null : $this->location_repository->findOneByName($location_name);
     }
 
     public function getLocation(): ?Location
@@ -81,7 +82,7 @@ class TrainTableHelper implements ResetInterface
 
     private function addErrorMessage(string $message): void
     {
-        if (!\in_array($message, $this->error_messages)) {
+        if (!\in_array($message, $this->error_messages, true)) {
             $this->error_messages[] = $message;
         }
     }
@@ -147,17 +148,19 @@ class TrainTableHelper implements ResetInterface
     public function getPassingRoutes(?int $day_number = null, ?string $start_time = null, ?string $end_time = null): array
     {
         $this->clearErrorMessages();
-        if (null === $this->getTrainTableYear()) {
+        $train_table_year = $this->getTrainTableYear();
+        if (null === $train_table_year) {
             $this->addErrorMessage($this->translator->trans('general.error.trainTableIndex'));
             return [];
         }
-        if (null === $this->getLocation()) {
+        $location = $this->getLocation();
+        if (null === $location) {
             $this->addErrorMessage($this->translator->trans('general.error.location'));
             return [];
         }
 
         if (null === $day_number) {
-            $day_number = date('N');
+            $day_number = (int) \date('N');
         }
 
         if (null !== $start_time) {
@@ -176,8 +179,8 @@ class TrainTableHelper implements ResetInterface
         }
 
         return $this->train_table_repository->findPassingRoutes(
-            $this->getTrainTableYear(),
-            $this->getLocation(),
+            $train_table_year,
+            $location,
             $day_number,
             $start_time_database,
             $end_time_database

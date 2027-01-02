@@ -11,6 +11,7 @@ use App\Entity\TrainTableFirstLast;
 use App\Entity\TrainTableYear;
 use App\Traits\DateTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\Query\Expr\Join;
@@ -23,13 +24,13 @@ class TrainTableRepository extends ServiceEntityRepository
 {
     use DateTrait;
 
-    public const FIELD_ROUTE_NUMBER = 'route_number';
-    public const FIELD_TRANSPORTER_NAME = 'transporter_name';
-    public const FIELD_CHARACTERISTIC_NAME = 'characteristicName';
-    public const FIELD_CHARACTERISTIC_DESCRIPTION = 'characteristicDescription';
-    public const FIELD_SECTION = 'section';
+    public const string FIELD_ROUTE_NUMBER = 'route_number';
+    public const string FIELD_TRANSPORTER_NAME = 'transporter_name';
+    public const string FIELD_CHARACTERISTIC_NAME = 'characteristicName';
+    public const string FIELD_CHARACTERISTIC_DESCRIPTION = 'characteristicDescription';
+    public const string FIELD_SECTION = 'section';
 
-    private const PARAMETER_TRAIN_TABLE_YEAR = 'train_table_year';
+    private const string PARAMETER_TRAIN_TABLE_YEAR = 'train_table_year';
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -62,9 +63,9 @@ class TrainTableRepository extends ServiceEntityRepository
             ->addSelect('characteristic.description AS '.self::FIELD_CHARACTERISTIC_DESCRIPTION)
             ->from(TrainTable::class, 't')
             ->andWhere('t.train_table_year = :'.self::PARAMETER_TRAIN_TABLE_YEAR)
-            ->setParameter(self::PARAMETER_TRAIN_TABLE_YEAR, $train_table_year)
+            ->setParameter(self::PARAMETER_TRAIN_TABLE_YEAR, $train_table_year->id, Types::INTEGER)
             ->andWhere('t.location = :location')
-            ->setParameter('location', $location)
+            ->setParameter('location', $location->id, Types::INTEGER)
             ->andWhere('t.time >= :start_time')
             ->setParameter('start_time', $start_time)
             ->andWhere('t.time <= :end_time')
@@ -112,7 +113,7 @@ class TrainTableRepository extends ServiceEntityRepository
             ->join('rl.characteristic', 'c')
             ->andWhere('fl.train_table_year = :'.self::PARAMETER_TRAIN_TABLE_YEAR)
             ->addGroupBy('r.number')
-            ->setParameter(self::PARAMETER_TRAIN_TABLE_YEAR, $train_table_year);
+            ->setParameter(self::PARAMETER_TRAIN_TABLE_YEAR, $train_table_year->id, Types::INTEGER);
 
         return $query_builder->getQuery()->getArrayResult();
     }
@@ -128,11 +129,11 @@ class TrainTableRepository extends ServiceEntityRepository
             ->select('COUNT(t.id)')
             ->from(TrainTable::class, 't')
             ->andWhere('t.train_table_year = :'.self::PARAMETER_TRAIN_TABLE_YEAR)
-            ->setParameter(self::PARAMETER_TRAIN_TABLE_YEAR, $train_table_year)
+            ->setParameter(self::PARAMETER_TRAIN_TABLE_YEAR, $train_table_year->id, Types::INTEGER)
             ->andWhere('t.route = :route')
-            ->setParameter('route', $route)
+            ->setParameter('route', $route->id, Types::INTEGER)
             ->andWhere('t.location = :location')
-            ->setParameter('location', $location)
+            ->setParameter('location', $location->id, Types::INTEGER)
             ->join('t.route_operation_days', 'o')
             ->andWhere('o.'.$this->getDayName($day_number - 1) .' = TRUE');
 

@@ -25,7 +25,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
-class SecurityController
+final class SecurityController
 {
     public function __construct(
         private readonly EmailHelper $email_helper,
@@ -69,7 +69,7 @@ class SecurityController
 
             if ($form->isValid()) {
                 $user->active = false;
-                $user->password = (string)password_hash(
+                $user->password = \password_hash(
                     $form->get(UserForm::FIELD_PLAIN_PASSWORD)->getData(),
                     PASSWORD_DEFAULT
                 );
@@ -124,6 +124,9 @@ class SecurityController
         ]);
     }
 
+    /**
+     * @param FormInterface<*> $form
+     */
     private function validateUsername(FormInterface $form): void
     {
         $existing_username = $this->form_helper->getDoctrine()->getRepository(User::class)->findOneBy(
@@ -136,6 +139,9 @@ class SecurityController
         }
     }
 
+    /**
+     * @param FormInterface<*> $form
+     */
     public function validateEmail(FormInterface $form): void
     {
         if (\substr($form->get(UserForm::FIELD_EMAIL)->getData(), -16) === 'ikbenspamvrij.nl') {
@@ -154,14 +160,15 @@ class SecurityController
         }
     }
 
+    /**
+     * @param FormInterface<*> $form
+     */
     public function validatePassword(FormInterface $form): void
     {
         $plain_password = (string) $form->get(UserForm::FIELD_PLAIN_PASSWORD)->getData();
 
         $username = (string) $form->get(UserForm::FIELD_USERNAME)->getData();
-        if (\stristr($plain_password, $username) || \stristr($username, $plain_password)
-            || \stristr(strrev($username), $plain_password) || \stristr($plain_password, \strrev($username))
-        ) {
+        if ($this->isOverlapping($plain_password, $username)) {
             $form->get(UserForm::FIELD_PLAIN_PASSWORD)->addError(
                 new FormError('Het wachtwoord dat je hebt gekozen vertoont teveel overeenkomsten ' .
                     'met jouw gebruikersnaam, probeer het opnieuw')
@@ -169,9 +176,7 @@ class SecurityController
         }
 
         $email = (string) $form->get(UserForm::FIELD_EMAIL)->getData();
-        if (\stristr($plain_password, $email) || \stristr($email, $plain_password)
-            || \stristr(strrev($email), $plain_password) || \stristr($plain_password, \strrev($email))
-        ) {
+        if ($this->isOverlapping($plain_password, $email)) {
             $form->get(UserForm::FIELD_PLAIN_PASSWORD)->addError(
                 new FormError('Het wachtwoord dat je hebt gekozen vertoont teveel overeenkomsten ' .
                     'met jouw e-mailadres, probeer het opnieuw')
@@ -179,9 +184,17 @@ class SecurityController
         }
     }
 
+    /**
+     * Checks if one of the values contains the other value, also when that value is reversed
+     */
+    private function isOverlapping(string $password, string $value): bool
+    {
+        return \stripos($password, $value) !== false || \stripos($value, $password) !== false
+            || \stripos(\strrev($value), $password) !== false || \stripos($password, \strrev($value)) !== false;
+    }
+
     public function activateAction(Request $request, int $id, ?string $key = null): Response|RedirectResponse
     {
-        /** @var User|null $user */
         $user = $this->form_helper->getDoctrine()->getRepository(User::class)->find($id);
         if (null === $user) {
             throw new AccessDeniedException('This user does not exist');
@@ -235,13 +248,12 @@ class SecurityController
         $form = $this->form_helper->getFactory()->create(UserLostPassword::class);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var User|null $user */
             $user = $this->form_helper->getDoctrine()->getRepository(User::class)->findOneBy(
                 [UserForm::FIELD_EMAIL => $form->get(UserForm::FIELD_EMAIL)->getData()]
             );
             if (null !== $user) {
                 $new_password = $this->getRandomPassword(12);
-                $user->password = (string)password_hash($new_password, PASSWORD_DEFAULT);
+                $user->password = \password_hash($new_password, PASSWORD_DEFAULT);
                 $this->form_helper->getDoctrine()->getManager()->flush();
 
                 $this->email_helper->sendEmail(
@@ -286,7 +298,7 @@ class SecurityController
         $form = $this->form_helper->getFactory()->create(UserPassword::class);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->user_helper->getUser()->password = \password_hash($form->get('newPassword')->getData(), PASSWORD_DEFAULT);
+            $this->user_helper->getAuthenticatedUser()->password = \password_hash($form->get('newPassword')->getData(), PASSWORD_DEFAULT);
             $this->form_helper->getDoctrine()->getManager()->flush();
 
             $this->form_helper->getFlashHelper()->add(

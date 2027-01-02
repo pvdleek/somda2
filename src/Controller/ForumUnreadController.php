@@ -12,7 +12,7 @@ use App\Repository\ForumDiscussionRepository;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 
-class ForumUnreadController
+final class ForumUnreadController
 {
     public function __construct(
         private readonly UserHelper $user_helper,
@@ -26,7 +26,7 @@ class ForumUnreadController
     {
         $this->user_helper->denyAccessUnlessGranted(RoleGenerics::ROLE_USER);
 
-        $discussions = $this->forum_discussion_repository->findUnread($this->user_helper->getUser());
+        $discussions = $this->forum_discussion_repository->findUnread($this->user_helper->getAuthenticatedUser());
 
         return $this->template_helper->render('forum/unread.html.twig', [
             TemplateHelper::PARAMETER_PAGE_TITLE => 'Ongelezen zaken',
@@ -38,7 +38,7 @@ class ForumUnreadController
     {
         $this->user_helper->denyAccessUnlessGranted(RoleGenerics::ROLE_USER);
 
-        $this->forum_discussion_repository->markAllPostsAsRead($this->user_helper->getUser());
+        $this->forum_discussion_repository->markAllPostsAsRead($this->user_helper->getAuthenticatedUser());
 
         return $this->redirect_helper->redirectToRoute('forum_unread');
     }

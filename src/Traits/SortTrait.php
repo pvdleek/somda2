@@ -10,10 +10,11 @@ use App\Entity\Route;
 trait SortTrait
 {
     /**
-     * @param array<int|string, Route|ForumForum|array<string, mixed>> $content
-     * @return array<int|string, Route|ForumForum|array<string, mixed>>
+     * @template T of Route|ForumForum|array<string, mixed>
+     * @param array<int|string, T> $content
+     * @return array<int|string, T>
      */
-    public function sortByFieldFilter(array $content, ?string $sort_by = null, string $direction = 'asc'): array
+    public function sortByFieldFilter(array $content, string $sort_by, string $direction = 'asc'): array
     {
         // Unfortunately have to suppress warnings here due to __get function causing usort to think that the array
         // has been modified: "usort(): Array was modified by the user comparison function"
@@ -22,13 +23,8 @@ trait SortTrait
 
             $a_sort_value = $this->getSortValue($item_a, $sort_by);
             $b_sort_value = $this->getSortValue($item_b, $sort_by);
-            if ($a_sort_value == $b_sort_value) {
-                return 0;
-            } elseif ($a_sort_value > $b_sort_value) {
-                return (1 * $flip);
-            } else {
-                return (-1 * $flip);
-            }
+
+            return ($a_sort_value <=> $b_sort_value) * $flip;
         });
 
         return $content;

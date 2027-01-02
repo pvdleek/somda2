@@ -7,7 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class StatisticBlock
+final class StatisticBlock
 {
     #[ORM\Id]
     #[ORM\ManyToOne(targetEntity: Block::class)]
@@ -20,4 +20,10 @@ class StatisticBlock
 
     #[ORM\Column(name: 'pageviews', nullable: false, options: ['default' => 0, 'unsigned' => true])]
     public int $views = 0;
+
+    public function __construct(Block $block, \DateTime $date)
+    {
+        $this->block = $block;
+        $this->date = $date;
+    }
 }

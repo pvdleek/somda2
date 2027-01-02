@@ -23,7 +23,7 @@ use Symfony\Component\Lock\Store\SemaphoreStore;
     hidden: false,
 )]
 
-class ProcessForumLogCommand extends Command
+final class ProcessForumLogCommand extends Command
 {
     public function __construct(
         private readonly ManagerRegistry $doctrine,
@@ -32,11 +32,12 @@ class ProcessForumLogCommand extends Command
         parent::__construct();
     }
 
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $store = new SemaphoreStore();
         $factory = new LockFactory($store);
-        $lock = $factory->createLock(self::getName());
+        $lock = $factory->createLock((string) $this->getName());
 
         if ($lock->acquire()) {
             /** @var ForumPostLog[] $forum_logs */
@@ -45,6 +46,9 @@ class ProcessForumLogCommand extends Command
             $this->doctrine->getManager()->clear();
 
             foreach ($forum_log_ids as $forum_log_id) {
+                if (null === $forum_log_id) {
+                    continue;
+                }
                 try {
                     $this->processForumLog($forum_log_id);
                 } catch (\Throwable $exception) {
@@ -66,26 +70,30 @@ class ProcessForumLogCommand extends Command
 
     private function processForumLog(int $forum_log_id): void
     {
-        /** @var ForumPostLog|null $forum_log */
         $forum_log = $this->doctrine->getRepository(ForumPostLog::class)->find($forum_log_id);
         if (null === $forum_log) {
             return;
         }
 
-        $this->removeAllWordsForPost($forum_log->post);
+        $post = $forum_log->post;
+        if (null === $post || null === $post->id || null === $post->text || null === $post->discussion) {
+            throw new \UnexpectedValueException('The forum-log has no complete post');
+        }
+
+        $this->removeAllWordsForPost($post);
 
         /** @var array<int, bool> $processed_word_ids */
         $processed_word_ids = [];
-        $words = $this->getCleanWordsFromText($forum_log->post->text->text);
-        $post_number_in_discussion = $this->forum_discussion_repository->getPostNumberInDiscussion($forum_log->post->discussion, $forum_log->post->id);
+        $words = $this->getCleanWordsFromText($post->text->text);
+        $post_number_in_discussion = $this->forum_discussion_repository->getPostNumberInDiscussion($post->discussion, $post->id);
         if (0 === $post_number_in_discussion) {
             // This is the first post in the discussion, we need to include the title
-            $title_words = $this->getCleanWordsFromText($forum_log->post->discussion->title);
-            $this->processWords($title_words, $forum_log->post, $processed_word_ids, true);
+            $title_words = $this->getCleanWordsFromText($post->discussion->title);
+            $this->processWords($title_words, $post, $processed_word_ids, true);
 
             $words = \array_diff($words, $title_words);
         }
-        $this->processWords($words, $forum_log->post, $processed_word_ids);
+        $this->processWords($words, $post, $processed_word_ids);
 
         $this->doctrine->getManager()->remove($forum_log);
         $this->doctrine->getManager()->flush();
@@ -113,11 +121,11 @@ class ProcessForumLogCommand extends Command
         $text = \strip_tags(\mb_strtolower($text));
         // Replace line-endings by spaces
         $text = \str_replace(['<br>', '<br />'], ' ', $text);
-        $text = \preg_replace('/[\n\r]/is', ' ', $text);
+        $text = \preg_replace('/[\n\r]/is', ' ', $text) ?? $text;
         // Remove HTML entities
-        $text = \preg_replace('/\b&[a-z]+;\b/', ' ', $text);
+        $text = \preg_replace('/\b&[a-z]+;\b/', ' ', $text) ?? $text;
         // Remove URL's
-        $text = \preg_replace('/\b[a-z0-9]+:\/\/[a-z0-9.\-]+(\/[a-z0-9?.%_\-+=&\/]+)?/', ' ', $text);
+        $text = \preg_replace('/\b[a-z0-9]+:\/\/[a-z0-9.\-]+(\/[a-z0-9?.%_\-+=&\/]+)?/', ' ', $text) ?? $text;
         // Normalize and filter strange characters such as ^, $, &
         $text = \mb_strtolower($this->normalizeText(\str_replace($strange_characters, ' ', $text)));
 

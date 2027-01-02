@@ -7,7 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class RouteListLocations
+final class RouteListLocations
 {
     #[ORM\Id]
     #[ORM\ManyToOne(targetEntity: TrainTableYear::class)]

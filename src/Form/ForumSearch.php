@@ -10,11 +10,15 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 
-class ForumSearch extends AbstractType
+/**
+ * @psalm-extends AbstractType<array<string, mixed>>
+ */
+final class ForumSearch extends AbstractType
 {
-    public const METHOD_ALL = 'all';
-    public const METHOD_SOME = 'some';
+    public const string METHOD_ALL = 'all';
+    public const string METHOD_SOME = 'some';
 
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder

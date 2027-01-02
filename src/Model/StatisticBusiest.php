@@ -6,12 +6,12 @@ namespace App\Model;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-class StatisticBusiest
+final class StatisticBusiest
 {
-    public const TYPE_PAGE_VIEWS = 0;
-    public const TYPE_SPOTS = 1;
-    public const TYPE_POSTS = 2;
-    public const TYPE_VALUES = [self::TYPE_PAGE_VIEWS, self::TYPE_SPOTS, self::TYPE_POSTS];
+    public const int TYPE_PAGE_VIEWS = 0;
+    public const int TYPE_SPOTS = 1;
+    public const int TYPE_POSTS = 2;
+    public const array TYPE_VALUES = [self::TYPE_PAGE_VIEWS, self::TYPE_SPOTS, self::TYPE_POSTS];
 
     #[Assert\Choice(choices: self::TYPE_VALUES)]
     public ?int $type = null;

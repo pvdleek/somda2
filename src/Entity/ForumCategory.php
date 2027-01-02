@@ -9,7 +9,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class ForumCategory
+final class ForumCategory
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
