@@ -1,7 +1,7 @@
 # Somda Codebase Guide
 
 ## Project Overview
-Somda is a Symfony 7.4 web application (PHP 8.2+) for Dutch railway enthusiasts, providing train spotting, forums, news, and route information. It includes a web interface with mobile detection.
+Somda is a Symfony web application (PHP 8.6+) for Dutch railway enthusiasts, providing train spotting, forums, news, and route information. It includes a web interface with mobile detection.
 
 ## Architecture
 

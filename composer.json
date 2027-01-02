@@ -4,7 +4,7 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
-        "php": ">=8.4",
+        "php": ">=8.6",
         "ext-ctype": "*",
         "ext-curl": "*",
         "ext-gd": "*",
@@ -121,6 +121,6 @@
         "symfony/maker-bundle": "^1.68.0",
         "symfony/phpunit-bridge": "^6.4.51",
         "symfony/web-profiler-bundle": "8.2.*",
-        "vimeo/psalm": "^6.24.0"
+        "vimeo/psalm": "^7.63"
     }
 }

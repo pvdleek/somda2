@@ -4,14 +4,14 @@
 
 ## Project
 
-**Somda** is een Symfony 8.0 webapplicatie (PHP 8.4+) voor Nederlandse treinliefhebbers met forum, spotting, nieuws en rijweginformatie. Standaardlocaal: `nl`.
+**Somda** is een Symfony webapplicatie (PHP 8.6+) voor Nederlandse treinliefhebbers met forum, spotting, nieuws en rijweginformatie. Standaardlocaal: `nl`.
 
 ## Tech Stack
 
 | Component        | Keuze                                  |
 |-----------------|----------------------------------------|
-| Framework        | Symfony 8.0                            |
-| PHP              | 8.4+                                   |
+| Framework        | Symfony 8.2                            |
+| PHP              | 8.6+                                   |
 | Database         | MySQL/MariaDB via Doctrine ORM 3.x     |
 | Webserver        | RoadRunner (`.rr.yaml`), geen Nginx/PHP-FPM |
 | Templates        | Twig (server-side rendering)           |
